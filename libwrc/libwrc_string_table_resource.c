@@ -352,7 +352,7 @@ on_error:
 	libcdata_array_empty(
 	 internal_string_table_resource->entries_array,
 	 (int (*)(intptr_t **, libcerror_error_t **)) &libwrc_table_entry_free,
-	 error );
+	 NULL );
 
 	return( -1 );
 }

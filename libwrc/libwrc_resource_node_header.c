@@ -89,7 +89,12 @@ int libwrc_resource_node_header_initialize(
 		 "%s: unable to clear table entry.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *resource_node_header );
+
+		*resource_node_header = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -216,7 +221,8 @@ int libwrc_resource_node_header_read_data(
 		 function,
 		 resource_node_header->flags );
 
-/* TODO print meaning of flags */
+/* TODO print meaning of flags
+ */
 
 		byte_stream_copy_to_uint32_little_endian(
 		 ( (wrc_resource_node_header_t *) data )->flags,

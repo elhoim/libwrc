@@ -1149,7 +1149,8 @@ int wrc_test_mui_resource_get_utf8_main_name(
 	 "error",
 	 error );
 
-/* TODO compare string */
+/* TODO compare string
+ */
 
 	/* Test error cases
 	 */
@@ -1324,7 +1325,8 @@ int wrc_test_mui_resource_get_utf16_main_name(
 	 "error",
 	 error );
 
-/* TODO compare string */
+/* TODO compare string
+ */
 
 	/* Test error cases
 	 */
@@ -1499,7 +1501,8 @@ int wrc_test_mui_resource_get_utf8_mui_name(
 	 "error",
 	 error );
 
-/* TODO compare string */
+/* TODO compare string
+ */
 
 	/* Test error cases
 	 */
@@ -1674,7 +1677,8 @@ int wrc_test_mui_resource_get_utf16_mui_name(
 	 "error",
 	 error );
 
-/* TODO compare string */
+/* TODO compare string
+ */
 
 	/* Test error cases
 	 */
@@ -1849,7 +1853,8 @@ int wrc_test_mui_resource_get_utf8_language(
 	 "error",
 	 error );
 
-/* TODO compare string */
+/* TODO compare string
+ */
 
 	/* Test error cases
 	 */
@@ -2024,7 +2029,8 @@ int wrc_test_mui_resource_get_utf16_language(
 	 "error",
 	 error );
 
-/* TODO compare string */
+/* TODO compare string
+ */
 
 	/* Test error cases
 	 */
@@ -2199,7 +2205,8 @@ int wrc_test_mui_resource_get_utf8_fallback_language(
 	 "error",
 	 error );
 
-/* TODO compare string */
+/* TODO compare string
+ */
 
 	/* Test error cases
 	 */
@@ -2374,7 +2381,8 @@ int wrc_test_mui_resource_get_utf16_fallback_language(
 	 "error",
 	 error );
 
-/* TODO compare string */
+/* TODO compare string
+ */
 
 	/* Test error cases
 	 */

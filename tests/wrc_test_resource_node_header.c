@@ -722,6 +722,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT ) */
+#endif
 }
 

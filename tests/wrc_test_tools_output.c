@@ -21,6 +21,8 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <narrow_string.h>
+#include <system_string.h>
 #include <types.h>
 
 #if defined( HAVE_STDIO_H ) || defined( WINAPI )
@@ -50,6 +52,8 @@ int wrc_test_tools_output_initialize(
 	libcerror_error_t *error = NULL;
 	int result               = 0;
 
+	/* Test regular cases
+	 */
 	result = wrctools_output_initialize(
 	          _IONBF,
 	          &error );
@@ -63,6 +67,24 @@ int wrc_test_tools_output_initialize(
 	 "error",
 	 error );
 
+	/* Test error cases
+	 */
+	result = wrctools_output_initialize(
+	          -1,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	return( 1 );
 
 on_error:
@@ -71,6 +93,264 @@ on_error:
 		libcerror_error_free(
 		 &error );
 	}
+	return( 0 );
+}
+
+/* Tests the wrctools_output_copyright_fprint function
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_tools_output_copyright_fprint(
+     void )
+{
+	char buffer[ 512 ];
+
+	FILE *file_stream = NULL;
+	size_t read_count = 0;
+	int result        = 0;
+
+	/* Test error cases
+	 * The function should return without printing anything
+	 */
+	wrctools_output_copyright_fprint(
+	 NULL );
+
+	/* Test printing the copyright information
+	 */
+	file_stream = file_stream_open(
+	               "wrc_test_tools_output.log",
+	               FILE_STREAM_OPEN_WRITE );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "file_stream",
+	 file_stream );
+
+	wrctools_output_copyright_fprint(
+	 file_stream );
+
+	result = file_stream_close(
+	          file_stream );
+
+	file_stream = NULL;
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	file_stream = file_stream_open(
+	               "wrc_test_tools_output.log",
+	               FILE_STREAM_OPEN_READ );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "file_stream",
+	 file_stream );
+
+	read_count = file_stream_read(
+	              file_stream,
+	              buffer,
+	              sizeof( buffer ) );
+
+	WRC_TEST_ASSERT_GREATER_THAN_INT(
+	 "read_count",
+	 (int) read_count,
+	 0 );
+
+	result = file_stream_close(
+	          file_stream );
+
+	file_stream = NULL;
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	remove(
+	 "wrc_test_tools_output.log" );
+
+	return( 1 );
+
+on_error:
+	if( file_stream != NULL )
+	{
+		file_stream_close(
+		 file_stream );
+	}
+	remove(
+	 "wrc_test_tools_output.log" );
+
+	return( 0 );
+}
+
+/* Tests the wrctools_output_version_fprint and wrctools_output_version_detailed_fprint functions
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_tools_output_version_fprint(
+     void )
+{
+	char buffer[ 512 ];
+
+	FILE *file_stream = NULL;
+	size_t read_count = 0;
+	int result        = 0;
+
+	/* Test error cases
+	 * The functions should return without printing anything
+	 */
+	wrctools_output_version_fprint(
+	 NULL,
+	 "wrctest" );
+
+	wrctools_output_version_fprint(
+	 stdout,
+	 NULL );
+
+	wrctools_output_version_detailed_fprint(
+	 NULL,
+	 "wrctest" );
+
+	wrctools_output_version_detailed_fprint(
+	 stdout,
+	 NULL );
+
+	/* Test printing the version information
+	 */
+	file_stream = file_stream_open(
+	               "wrc_test_tools_output.log",
+	               FILE_STREAM_OPEN_WRITE );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "file_stream",
+	 file_stream );
+
+	wrctools_output_version_fprint(
+	 file_stream,
+	 "wrctest" );
+
+	result = file_stream_close(
+	          file_stream );
+
+	file_stream = NULL;
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	file_stream = file_stream_open(
+	               "wrc_test_tools_output.log",
+	               FILE_STREAM_OPEN_READ );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "file_stream",
+	 file_stream );
+
+	read_count = file_stream_read(
+	              file_stream,
+	              buffer,
+	              sizeof( buffer ) );
+
+	WRC_TEST_ASSERT_GREATER_THAN_INT(
+	 "read_count",
+	 (int) read_count,
+	 0 );
+
+	result = narrow_string_compare(
+	          buffer,
+	          "wrctest",
+	          7 );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = file_stream_close(
+	          file_stream );
+
+	file_stream = NULL;
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test printing the detailed version information
+	 */
+	file_stream = file_stream_open(
+	               "wrc_test_tools_output.log",
+	               FILE_STREAM_OPEN_WRITE );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "file_stream",
+	 file_stream );
+
+	wrctools_output_version_detailed_fprint(
+	 file_stream,
+	 "wrctest" );
+
+	result = file_stream_close(
+	          file_stream );
+
+	file_stream = NULL;
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	file_stream = file_stream_open(
+	               "wrc_test_tools_output.log",
+	               FILE_STREAM_OPEN_READ );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "file_stream",
+	 file_stream );
+
+	read_count = file_stream_read(
+	              file_stream,
+	              buffer,
+	              sizeof( buffer ) );
+
+	WRC_TEST_ASSERT_GREATER_THAN_INT(
+	 "read_count",
+	 (int) read_count,
+	 0 );
+
+	result = narrow_string_compare(
+	          buffer,
+	          "wrctest",
+	          7 );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = file_stream_close(
+	          file_stream );
+
+	file_stream = NULL;
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	remove(
+	 "wrc_test_tools_output.log" );
+
+	return( 1 );
+
+on_error:
+	if( file_stream != NULL )
+	{
+		file_stream_close(
+		 file_stream );
+	}
+	remove(
+	 "wrc_test_tools_output.log" );
+
 	return( 0 );
 }
 
@@ -91,17 +371,18 @@ int main(
 
 	WRC_TEST_RUN(
 	 "wrctools_output_initialize",
-	 wrc_test_tools_output_initialize )
+	 wrc_test_tools_output_initialize );
 
-	/* TODO add tests for wrctools_output_copyright_fprint */
+	WRC_TEST_RUN(
+	 "wrctools_output_copyright_fprint",
+	 wrc_test_tools_output_copyright_fprint );
 
-	/* TODO add tests for wrctools_output_version_fprint */
-
-	/* TODO add tests for wrctools_output_version_detailed_fprint */
+	WRC_TEST_RUN(
+	 "wrctools_output_version_fprint",
+	 wrc_test_tools_output_version_fprint );
 
 	return( EXIT_SUCCESS );
 
 on_error:
 	return( EXIT_FAILURE );
 }
-

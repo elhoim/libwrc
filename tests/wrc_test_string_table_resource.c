@@ -857,7 +857,8 @@ int wrc_test_string_table_resource_get_utf8_string(
 	 "error",
 	 error );
 
-/* TODO compare string */
+/* TODO compare string
+ */
 
 	/* Test error cases
 	 */
@@ -1095,7 +1096,8 @@ int wrc_test_string_table_resource_get_utf16_string(
 	 "error",
 	 error );
 
-/* TODO compare string */
+/* TODO compare string
+ */
 
 	/* Test error cases
 	 */

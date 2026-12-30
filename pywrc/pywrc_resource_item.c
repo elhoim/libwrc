@@ -645,8 +645,8 @@ PyObject *pywrc_resource_item_read_buffer(
 			PyErr_Clear();
 
 			result = PyObject_IsInstance(
-				  integer_object,
-				  (PyObject *) &PyInt_Type );
+			          integer_object,
+			          (PyObject *) &PyInt_Type );
 
 			if( result == -1 )
 			{
@@ -685,9 +685,9 @@ PyObject *pywrc_resource_item_read_buffer(
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libwrc_resource_item_get_size(
-			  pywrc_resource_item->resource_item,
-			  (uint32_t *) &read_size,
-			  &error );
+		          pywrc_resource_item->resource_item,
+		          (uint32_t *) &read_size,
+		          &error );
 
 		Py_END_ALLOW_THREADS
 
@@ -854,7 +854,7 @@ PyObject *pywrc_resource_item_read_buffer_at_offset(
 	if( result == -1 )
 	{
 		pywrc_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if integer object is of type long.",
 		 function );
 
@@ -872,7 +872,7 @@ PyObject *pywrc_resource_item_read_buffer_at_offset(
 		if( result == -1 )
 		{
 			pywrc_error_fetch_and_raise(
-		         PyExc_RuntimeError,
+			 PyExc_RuntimeError,
 			 "%s: unable to determine if integer object is of type int.",
 			 function );
 
@@ -1038,7 +1038,7 @@ PyObject *pywrc_resource_item_seek_offset(
 
 	Py_END_ALLOW_THREADS
 
- 	if( offset == -1 )
+	if( offset == -1 )
 	{
 		pywrc_error_raise(
 		 error,

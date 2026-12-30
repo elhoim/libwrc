@@ -71,9 +71,9 @@ DISTCLEANFILES = \
 	config.log \
 	libwrc.pc \
 	libwrc.spec \
+	po/Makevars \
 	Makefile \
-	Makefile.in \
-	po/Makevars
+	Makefile.in
 
 pkgconfigdir = $(libdir)/pkgconfig
 

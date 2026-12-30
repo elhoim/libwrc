@@ -694,7 +694,8 @@ int wrc_test_resource_get_utf8_name(
 	 "error",
 	 error );
 
-/* TODO compare name */
+/* TODO compare name
+ */
 
 	/* Test error cases
 	 */
@@ -887,7 +888,8 @@ int wrc_test_resource_get_utf16_name(
 	 "error",
 	 error );
 
-/* TODO compare name */
+/* TODO compare name
+ */
 
 	/* Test error cases
 	 */

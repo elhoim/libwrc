@@ -447,7 +447,7 @@ PyObject *pywrc_message_table_resource_copy_from_byte_stream(
  */
 PyObject *pywrc_message_table_resource_get_number_of_messages(
            pywrc_message_table_resource_t *pywrc_message_table_resource,
-           PyObject *arguments )
+           PyObject *arguments PYWRC_ATTRIBUTE_UNUSED )
 {
 	libcerror_error_t *error = NULL;
 	PyObject *integer_object = NULL;
@@ -637,10 +637,10 @@ PyObject *pywrc_message_table_resource_get_string(
 
 	result = libwrc_message_table_resource_get_utf8_string(
 	          pywrc_message_table_resource->message_table_resource,
-		  message_index,
-		  string,
-		  string_size,
-		  &error );
+	          message_index,
+	          string,
+	          string_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -663,9 +663,9 @@ PyObject *pywrc_message_table_resource_get_string(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) string,
-			 (Py_ssize_t) string_size - 1,
-			 NULL );
+	                 (char *) string,
+	                 (Py_ssize_t) string_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 string );
@@ -787,10 +787,10 @@ PyObject *pywrc_message_table_resource_get_string_by_message_identifier(
 
 	result = libwrc_message_table_resource_get_utf8_string(
 	          pywrc_message_table_resource->message_table_resource,
-		  message_index,
-		  string,
-		  string_size,
-		  &error );
+	          message_index,
+	          string,
+	          string_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -813,9 +813,9 @@ PyObject *pywrc_message_table_resource_get_string_by_message_identifier(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) string,
-			 (Py_ssize_t) string_size - 1,
-			 NULL );
+	                 (char *) string,
+	                 (Py_ssize_t) string_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 string );

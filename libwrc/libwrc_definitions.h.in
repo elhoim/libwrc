@@ -51,16 +51,19 @@
 enum LIBWRC_ACCESS_FLAGS
 {
 	LIBWRC_ACCESS_FLAG_READ				= 0x01,
-/* Reserved: not supported yet */
+	/* Reserved: not supported yet
+	 */
 	LIBWRC_ACCESS_FLAG_WRITE			= 0x02
 };
 
 /* The file access macros
  */
 #define LIBWRC_OPEN_READ				( LIBWRC_ACCESS_FLAG_READ )
-/* Reserved: not supported yet */
+/* Reserved: not supported yet
+ */
 #define LIBWRC_OPEN_WRITE				( LIBWRC_ACCESS_FLAG_WRITE )
-/* Reserved: not supported yet */
+/* Reserved: not supported yet
+ */
 #define LIBWRC_OPEN_READ_WRITE				( LIBWRC_ACCESS_FLAG_READ | LIBWRC_ACCESS_FLAG_WRITE )
 
 /* The resource identifiers
@@ -130,7 +133,7 @@ enum LIBWRC_RESOURCE_TYPES
 
 	LIBWRC_RESOURCE_TYPE_MOFDATA,
 	LIBWRC_RESOURCE_TYPE_MUI,
-	LIBWRC_RESOURCE_TYPE_WEVT_TEMPLATE,
+	LIBWRC_RESOURCE_TYPE_WEVT_TEMPLATE
 };
 
 #define LIBWRC_RESOURCE_TYPE_STRING			LIBWRC_RESOURCE_TYPE_STRING_TABLE

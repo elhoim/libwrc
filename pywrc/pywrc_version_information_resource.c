@@ -404,7 +404,7 @@ PyObject *pywrc_version_information_resource_copy_from_byte_stream(
  */
 PyObject *pywrc_version_information_resource_get_file_version(
            pywrc_version_information_resource_t *pywrc_version_information_resource,
-           PyObject *arguments )
+           PyObject *arguments PYWRC_ATTRIBUTE_UNUSED )
 {
 	PyObject *integer_object = NULL;
 	libcerror_error_t *error = NULL;
@@ -456,7 +456,7 @@ PyObject *pywrc_version_information_resource_get_file_version(
  */
 PyObject *pywrc_version_information_resource_get_product_version(
            pywrc_version_information_resource_t *pywrc_version_information_resource,
-           PyObject *arguments )
+           PyObject *arguments PYWRC_ATTRIBUTE_UNUSED )
 {
 	PyObject *integer_object = NULL;
 	libcerror_error_t *error = NULL;

@@ -1424,7 +1424,8 @@ int wrc_test_resource_node_entry_get_utf8_name(
 	 "error",
 	 error );
 
-/* TODO compare string */
+/* TODO compare string
+ */
 
 	/* Test error cases
 	 */
@@ -1617,7 +1618,8 @@ int wrc_test_resource_node_entry_get_utf16_name(
 	 "error",
 	 error );
 
-/* TODO compare string */
+/* TODO compare string
+ */
 
 	/* Test error cases
 	 */

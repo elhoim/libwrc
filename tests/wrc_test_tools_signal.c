@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #endif
 
+#include "wrc_test_function_hooks.h"
 #include "wrc_test_libcerror.h"
 #include "wrc_test_macros.h"
 #include "wrc_test_unused.h"
@@ -75,7 +76,8 @@ on_error:
 
 #if defined( _MSC_VER )
 
-	/* TODO add tests for wrctools_signal_initialize_memory_debug */
+	/* TODO add tests for wrctools_signal_initialize_memory_debug
+	 */
 
 #endif /* defined( _MSC_VER ) */
 
@@ -123,6 +125,35 @@ int wrc_test_tools_signal_attach(
 	libcerror_error_free(
 	 &error );
 
+#if !defined( WINAPI ) && defined( WRC_TEST_FUNCTION_HOOKS )
+	/* Test error cases with the signal function failing
+	 */
+	wrc_test_signal_attempts_before_fail = 0;
+
+	result = wrctools_signal_attach(
+	          wrc_test_tools_signal_handler_function,
+	          &error );
+
+	if( wrc_test_signal_attempts_before_fail != -1 )
+	{
+		wrc_test_signal_attempts_before_fail = -1;
+	}
+	else
+	{
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* !defined( WINAPI ) && defined( WRC_TEST_FUNCTION_HOOKS ) */
+
 	return( 1 );
 
 on_error:
@@ -157,6 +188,47 @@ int wrc_test_tools_signal_detach(
 	 "error",
 	 error );
 
+#if !defined( WINAPI ) && defined( WRC_TEST_FUNCTION_HOOKS )
+	/* Test error cases with the signal function failing
+	 */
+	wrc_test_signal_attempts_before_fail = 0;
+
+	result = wrctools_signal_detach(
+	          &error );
+
+	if( wrc_test_signal_attempts_before_fail != -1 )
+	{
+		wrc_test_signal_attempts_before_fail = -1;
+	}
+	else
+	{
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Restore the default signal handler
+	 */
+	result = wrctools_signal_detach(
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* !defined( WINAPI ) && defined( WRC_TEST_FUNCTION_HOOKS ) */
+
 	return( 1 );
 
 on_error:
@@ -187,11 +259,12 @@ int main(
 
 	WRC_TEST_RUN(
 	 "wrctools_signal_handler",
-	 wrc_test_tools_signal_handler )
+	 wrc_test_tools_signal_handler );
 
 #if defined( _MSC_VER )
 
-	/* TODO add tests for wrctools_signal_initialize_memory_debug */
+	/* TODO add tests for wrctools_signal_initialize_memory_debug
+	 */
 
 #endif /* defined( _MSC_VER ) */
 
@@ -199,15 +272,14 @@ int main(
 
 	WRC_TEST_RUN(
 	 "wrctools_signal_attach",
-	 wrc_test_tools_signal_attach )
+	 wrc_test_tools_signal_attach );
 
 	WRC_TEST_RUN(
 	 "wrctools_signal_detach",
-	 wrc_test_tools_signal_detach )
+	 wrc_test_tools_signal_detach );
 
 	return( EXIT_SUCCESS );
 
 on_error:
 	return( EXIT_FAILURE );
 }
-

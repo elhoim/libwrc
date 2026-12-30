@@ -275,7 +275,8 @@ int libwrc_string_values_read(
 				libcnotify_printf(
 				 "\n" );
 			}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 			string_resource_data += (size_t) string_size;
 			resource_data_size   -= (size_t) string_size;
 
@@ -308,7 +309,8 @@ int libwrc_string_values_read(
 	memory_free(
 	 resource_data );
 
-/* TODO validate if number of strings is 16 ? */
+/* TODO validate if number of strings is 16 ?
+ */
 
 	return( 1 );
 

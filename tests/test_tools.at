@@ -240,10 +240,88 @@ SETUP_HELPER_FUNCTIONS
 
 RUN_TEST_BINARIES(
   [SKIP_TOOLS_TESTS],
-  [tools_info_handle tools_output tools_signal])
+  [tools_getopt tools_info_handle tools_output tools_signal])
 
 RUN_TEST_WRCTOOL_AND_COMPARE_STDOUT(
   [wrcinfo],
   [wrcinfo],
   [],
   test_inputs_wrcinfo)
+
+AT_SETUP([wrcinfo without input])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_wrctools_binary wrcinfo],
+  [1],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP
+
+AT_SETUP([wrcinfo with option: -h])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_wrctools_binary wrcinfo -h],
+  [0],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP
+
+AT_SETUP([wrcinfo with option: -V])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_wrctools_binary wrcinfo -V],
+  [0],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP
+
+AT_SETUP([wrcinfo with option: -Z])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_wrctools_binary wrcinfo -Z],
+  [1],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP
+
+AT_SETUP([wrcinfo with options: -v -H -c windows-1252 and non-existent input])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_wrctools_binary wrcinfo -v -H -c windows-1252 non_existent_input.exe],
+  [1],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP
+
+AT_SETUP([wrcinfo with option: -c invalid-codepage and non-existent input])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_wrctools_binary wrcinfo -c invalid-codepage non_existent_input.exe],
+  [1],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP

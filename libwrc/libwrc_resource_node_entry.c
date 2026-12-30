@@ -94,7 +94,12 @@ int libwrc_resource_node_entry_initialize(
 		 "%s: unable to clear table entry.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *resource_node_entry );
+
+		*resource_node_entry = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -371,11 +376,11 @@ int libwrc_resource_node_entry_read_name_file_io_handle(
 	}
 #endif
 	read_count = libbfio_handle_read_buffer_at_offset(
-		      file_io_handle,
-		      name_size_data,
-		      2,
-		      file_offset,
-		      error );
+	              file_io_handle,
+	              name_size_data,
+	              2,
+	              file_offset,
+	              error );
 
 	if( read_count != (ssize_t) 2 )
 	{
@@ -434,10 +439,10 @@ int libwrc_resource_node_entry_read_name_file_io_handle(
 	resource_node_entry->name_string_size = name_string_size;
 
 	read_count = libbfio_handle_read_buffer(
-		      file_io_handle,
-		      resource_node_entry->name_string,
-		      name_string_size,
-		      error );
+	              file_io_handle,
+	              resource_node_entry->name_string,
+	              name_string_size,
+	              error );
 
 	if( read_count != (ssize_t) name_string_size )
 	{

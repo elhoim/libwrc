@@ -562,7 +562,8 @@ PyObject *pywrc_stream_open(
 
 		Py_DecRef(
 		 utf8_string_object );
-#endif
+#endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 		if( result != 1 )
 		{
 			pywrc_error_raise(
@@ -1155,8 +1156,8 @@ int pywrc_stream_set_ascii_codepage_setter(
 			return( -1 );
 		}
 		result = pywrc_stream_set_ascii_codepage_from_string(
-			  pywrc_stream,
-			  codepage_string );
+		          pywrc_stream,
+		          codepage_string );
 
 		if( result != 1 )
 		{

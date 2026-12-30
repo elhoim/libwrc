@@ -147,6 +147,7 @@ stamp-h[1-9]
 /tests/test_tools
 /tests/tmp*
 /tests/wrc_test_data_descriptor
+/tests/wrc_test_debug
 /tests/wrc_test_error
 /tests/wrc_test_io_handle
 /tests/wrc_test_language_entry
@@ -164,6 +165,7 @@ stamp-h[1-9]
 /tests/wrc_test_string_table_resource
 /tests/wrc_test_support
 /tests/wrc_test_table_entry
+/tests/wrc_test_tools_getopt
 /tests/wrc_test_tools_info_handle
 /tests/wrc_test_tools_output
 /tests/wrc_test_tools_signal

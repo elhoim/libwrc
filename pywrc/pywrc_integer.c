@@ -396,7 +396,8 @@ int pywrc_integer_unsigned_copy_to_64bit(
 
 		return( -1 );
 	}
-#endif
+#endif /* defined( HAVE_LONG_LONG ) */
+
 	*value_64bit = (uint64_t) long_value;
 
 	return( 1 );

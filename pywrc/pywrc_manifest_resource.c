@@ -390,7 +390,7 @@ PyObject *pywrc_manifest_resource_copy_from_byte_stream(
  */
 PyObject *pywrc_manifest_resource_get_string(
            pywrc_manifest_resource_t *pywrc_manifest_resource,
-           PyObject *arguments )
+           PyObject *arguments PYWRC_ATTRIBUTE_UNUSED )
 {
 	PyObject *string_object  = NULL;
 	libcerror_error_t *error = NULL;
@@ -456,9 +456,9 @@ PyObject *pywrc_manifest_resource_get_string(
 
 	result = libwrc_manifest_resource_get_utf8_string(
 	          pywrc_manifest_resource->manifest_resource,
-		  string,
-		  string_size,
-		  &error );
+	          string,
+	          string_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -480,9 +480,9 @@ PyObject *pywrc_manifest_resource_get_string(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) string,
-			 (Py_ssize_t) string_size - 1,
-			 NULL );
+	                 (char *) string,
+	                 (Py_ssize_t) string_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 string );

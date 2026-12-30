@@ -97,7 +97,10 @@ int libwrc_mui_resource_initialize(
 		 "%s: unable to clear MUI resource.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 internal_mui_resource );
+
+		return( -1 );
 	}
 	*mui_resource = (libwrc_mui_resource_t *) internal_mui_resource;
 
@@ -503,18 +506,18 @@ int libwrc_mui_resource_read(
 		{
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 			result = libuna_utf16_string_size_from_utf16_stream(
-				  internal_mui_resource->main_name,
-				  internal_mui_resource->main_name_size,
-				  LIBUNA_ENDIAN_LITTLE,
-				  &value_string_size,
-				  error );
+			          internal_mui_resource->main_name,
+			          internal_mui_resource->main_name_size,
+			          LIBUNA_ENDIAN_LITTLE,
+			          &value_string_size,
+			          error );
 #else
 			result = libuna_utf8_string_size_from_utf16_stream(
-				  internal_mui_resource->main_name,
-				  internal_mui_resource->main_name_size,
-				  LIBUNA_ENDIAN_LITTLE,
-				  &value_string_size,
-				  error );
+			          internal_mui_resource->main_name,
+			          internal_mui_resource->main_name_size,
+			          LIBUNA_ENDIAN_LITTLE,
+			          &value_string_size,
+			          error );
 #endif
 			if( result != 1 )
 			{
@@ -539,7 +542,7 @@ int libwrc_mui_resource_read(
 				goto on_error;
 			}
 			value_string = system_string_allocate(
-					value_string_size );
+			                value_string_size );
 
 			if( value_string == NULL )
 			{
@@ -554,20 +557,20 @@ int libwrc_mui_resource_read(
 			}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 			result = libuna_utf16_string_copy_from_utf16_stream(
-				  (libuna_utf16_character_t *) value_string,
-				  value_string_size,
-				  internal_mui_resource->main_name,
-				  internal_mui_resource->main_name_size,
-				  LIBUNA_ENDIAN_LITTLE,
-				  error );
+			          (libuna_utf16_character_t *) value_string,
+			          value_string_size,
+			          internal_mui_resource->main_name,
+			          internal_mui_resource->main_name_size,
+			          LIBUNA_ENDIAN_LITTLE,
+			          error );
 #else
 			result = libuna_utf8_string_copy_from_utf16_stream(
-				  (libuna_utf8_character_t *) value_string,
-				  value_string_size,
-				  internal_mui_resource->main_name,
-				  internal_mui_resource->main_name_size,
-				  LIBUNA_ENDIAN_LITTLE,
-				  error );
+			          (libuna_utf8_character_t *) value_string,
+			          value_string_size,
+			          internal_mui_resource->main_name,
+			          internal_mui_resource->main_name_size,
+			          LIBUNA_ENDIAN_LITTLE,
+			          error );
 #endif
 			if( result != 1 )
 			{
@@ -590,7 +593,7 @@ int libwrc_mui_resource_read(
 
 			value_string = NULL;
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
 	}
 	if( data_offset > ( data_size - 8 ) )
 	{
@@ -774,18 +777,18 @@ int libwrc_mui_resource_read(
 		{
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 			result = libuna_utf16_string_size_from_utf16_stream(
-				  internal_mui_resource->mui_name,
-				  internal_mui_resource->mui_name_size,
-				  LIBUNA_ENDIAN_LITTLE,
-				  &value_string_size,
-				  error );
+			          internal_mui_resource->mui_name,
+			          internal_mui_resource->mui_name_size,
+			          LIBUNA_ENDIAN_LITTLE,
+			          &value_string_size,
+			          error );
 #else
 			result = libuna_utf8_string_size_from_utf16_stream(
-				  internal_mui_resource->mui_name,
-				  internal_mui_resource->mui_name_size,
-				  LIBUNA_ENDIAN_LITTLE,
-				  &value_string_size,
-				  error );
+			          internal_mui_resource->mui_name,
+			          internal_mui_resource->mui_name_size,
+			          LIBUNA_ENDIAN_LITTLE,
+			          &value_string_size,
+			          error );
 #endif
 			if( result != 1 )
 			{
@@ -810,7 +813,7 @@ int libwrc_mui_resource_read(
 				goto on_error;
 			}
 			value_string = system_string_allocate(
-					value_string_size );
+			                value_string_size );
 
 			if( value_string == NULL )
 			{
@@ -825,20 +828,20 @@ int libwrc_mui_resource_read(
 			}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 			result = libuna_utf16_string_copy_from_utf16_stream(
-				  (libuna_utf16_character_t *) value_string,
-				  value_string_size,
-				  internal_mui_resource->mui_name,
-				  internal_mui_resource->mui_name_size,
-				  LIBUNA_ENDIAN_LITTLE,
-				  error );
+			          (libuna_utf16_character_t *) value_string,
+			          value_string_size,
+			          internal_mui_resource->mui_name,
+			          internal_mui_resource->mui_name_size,
+			          LIBUNA_ENDIAN_LITTLE,
+			          error );
 #else
 			result = libuna_utf8_string_copy_from_utf16_stream(
-				  (libuna_utf8_character_t *) value_string,
-				  value_string_size,
-				  internal_mui_resource->mui_name,
-				  internal_mui_resource->mui_name_size,
-				  LIBUNA_ENDIAN_LITTLE,
-				  error );
+			          (libuna_utf8_character_t *) value_string,
+			          value_string_size,
+			          internal_mui_resource->mui_name,
+			          internal_mui_resource->mui_name_size,
+			          LIBUNA_ENDIAN_LITTLE,
+			          error );
 #endif
 			if( result != 1 )
 			{
@@ -861,7 +864,7 @@ int libwrc_mui_resource_read(
 
 			value_string = NULL;
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
 	}
 	if( data_offset > ( data_size - 8 ) )
 	{
@@ -1064,18 +1067,18 @@ int libwrc_mui_resource_read(
 		{
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 			result = libuna_utf16_string_size_from_utf16_stream(
-				  internal_mui_resource->language,
-				  internal_mui_resource->language_size,
-				  LIBUNA_ENDIAN_LITTLE,
-				  &value_string_size,
-				  error );
+			          internal_mui_resource->language,
+			          internal_mui_resource->language_size,
+			          LIBUNA_ENDIAN_LITTLE,
+			          &value_string_size,
+			          error );
 #else
 			result = libuna_utf8_string_size_from_utf16_stream(
-				  internal_mui_resource->language,
-				  internal_mui_resource->language_size,
-				  LIBUNA_ENDIAN_LITTLE,
-				  &value_string_size,
-				  error );
+			          internal_mui_resource->language,
+			          internal_mui_resource->language_size,
+			          LIBUNA_ENDIAN_LITTLE,
+			          &value_string_size,
+			          error );
 #endif
 			if( result != 1 )
 			{
@@ -1100,7 +1103,7 @@ int libwrc_mui_resource_read(
 				goto on_error;
 			}
 			value_string = system_string_allocate(
-					value_string_size );
+			                value_string_size );
 
 			if( value_string == NULL )
 			{
@@ -1115,20 +1118,20 @@ int libwrc_mui_resource_read(
 			}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 			result = libuna_utf16_string_copy_from_utf16_stream(
-				  (libuna_utf16_character_t *) value_string,
-				  value_string_size,
-				  internal_mui_resource->language,
-				  internal_mui_resource->language_size,
-				  LIBUNA_ENDIAN_LITTLE,
-				  error );
+			          (libuna_utf16_character_t *) value_string,
+			          value_string_size,
+			          internal_mui_resource->language,
+			          internal_mui_resource->language_size,
+			          LIBUNA_ENDIAN_LITTLE,
+			          error );
 #else
 			result = libuna_utf8_string_copy_from_utf16_stream(
-				  (libuna_utf8_character_t *) value_string,
-				  value_string_size,
-				  internal_mui_resource->language,
-				  internal_mui_resource->language_size,
-				  LIBUNA_ENDIAN_LITTLE,
-				  error );
+			          (libuna_utf8_character_t *) value_string,
+			          value_string_size,
+			          internal_mui_resource->language,
+			          internal_mui_resource->language_size,
+			          LIBUNA_ENDIAN_LITTLE,
+			          error );
 #endif
 			if( result != 1 )
 			{
@@ -1151,7 +1154,7 @@ int libwrc_mui_resource_read(
 
 			value_string = NULL;
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
 	}
 #if defined( HAVE_DEBUG_OUTPUT )
 	if( libcnotify_verbose != 0 )
@@ -1241,18 +1244,18 @@ int libwrc_mui_resource_read(
 		{
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 			result = libuna_utf16_string_size_from_utf16_stream(
-				  internal_mui_resource->fallback_language,
-				  internal_mui_resource->fallback_language_size,
-				  LIBUNA_ENDIAN_LITTLE,
-				  &value_string_size,
-				  error );
+			          internal_mui_resource->fallback_language,
+			          internal_mui_resource->fallback_language_size,
+			          LIBUNA_ENDIAN_LITTLE,
+			          &value_string_size,
+			          error );
 #else
 			result = libuna_utf8_string_size_from_utf16_stream(
-				  internal_mui_resource->fallback_language,
-				  internal_mui_resource->fallback_language_size,
-				  LIBUNA_ENDIAN_LITTLE,
-				  &value_string_size,
-				  error );
+			          internal_mui_resource->fallback_language,
+			          internal_mui_resource->fallback_language_size,
+			          LIBUNA_ENDIAN_LITTLE,
+			          &value_string_size,
+			          error );
 #endif
 			if( result != 1 )
 			{
@@ -1277,7 +1280,7 @@ int libwrc_mui_resource_read(
 				goto on_error;
 			}
 			value_string = system_string_allocate(
-					value_string_size );
+			                value_string_size );
 
 			if( value_string == NULL )
 			{
@@ -1292,20 +1295,20 @@ int libwrc_mui_resource_read(
 			}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 			result = libuna_utf16_string_copy_from_utf16_stream(
-				  (libuna_utf16_character_t *) value_string,
-				  value_string_size,
-				  internal_mui_resource->fallback_language,
-				  internal_mui_resource->fallback_language_size,
-				  LIBUNA_ENDIAN_LITTLE,
-				  error );
+			          (libuna_utf16_character_t *) value_string,
+			          value_string_size,
+			          internal_mui_resource->fallback_language,
+			          internal_mui_resource->fallback_language_size,
+			          LIBUNA_ENDIAN_LITTLE,
+			          error );
 #else
 			result = libuna_utf8_string_copy_from_utf16_stream(
-				  (libuna_utf8_character_t *) value_string,
-				  value_string_size,
-				  internal_mui_resource->fallback_language,
-				  internal_mui_resource->fallback_language_size,
-				  LIBUNA_ENDIAN_LITTLE,
-				  error );
+			          (libuna_utf8_character_t *) value_string,
+			          value_string_size,
+			          internal_mui_resource->fallback_language,
+			          internal_mui_resource->fallback_language_size,
+			          LIBUNA_ENDIAN_LITTLE,
+			          error );
 #endif
 			if( result != 1 )
 			{
@@ -1328,7 +1331,7 @@ int libwrc_mui_resource_read(
 
 			value_string = NULL;
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
 	}
 #if defined( HAVE_DEBUG_OUTPUT )
 	if( libcnotify_verbose != 0 )
@@ -1337,7 +1340,8 @@ int libwrc_mui_resource_read(
 		 "\n" );
 	}
 #endif
-/* TODO print trailing data */
+/* TODO print trailing data
+ */
 
 	return( 1 );
 

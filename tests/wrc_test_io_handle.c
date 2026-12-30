@@ -429,11 +429,14 @@ int main(
 	 "libwrc_io_handle_clear",
 	 wrc_test_io_handle_clear );
 
-	/* TODO: add tests for libwrc_io_handle_read_resource_nodes */
+	/* TODO: add tests for libwrc_io_handle_read_resource_nodes
+	 */
 
-	/* TODO: add tests for libwrc_io_handle_read_resource_node */
+	/* TODO: add tests for libwrc_io_handle_read_resource_node
+	 */
 
-	/* TODO: add tests for libwrc_io_handle_read_data_descriptor */
+	/* TODO: add tests for libwrc_io_handle_read_data_descriptor
+	 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT ) */
 
@@ -444,6 +447,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT ) */
+#endif
 }
 

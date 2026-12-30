@@ -415,7 +415,7 @@ PyObject *pywrc_string_table_resource_copy_from_byte_stream(
  */
 PyObject *pywrc_string_table_resource_get_number_of_strings(
            pywrc_string_table_resource_t *pywrc_string_table_resource,
-           PyObject *arguments )
+           PyObject *arguments PYWRC_ATTRIBUTE_UNUSED )
 {
 	PyObject *integer_object = NULL;
 	libcerror_error_t *error = NULL;
@@ -604,11 +604,11 @@ PyObject *pywrc_string_table_resource_get_string(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libwrc_string_table_resource_get_utf8_string(
-		  pywrc_string_table_resource->string_table_resource,
-		  string_index,
-		  string,
-		  string_size,
-		  &error );
+	          pywrc_string_table_resource->string_table_resource,
+	          string_index,
+	          string,
+	          string_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -631,9 +631,9 @@ PyObject *pywrc_string_table_resource_get_string(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) string,
-			 (Py_ssize_t) string_size - 1,
-			 NULL );
+	                 (char *) string,
+	                 (Py_ssize_t) string_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 string );
@@ -754,11 +754,11 @@ PyObject *pywrc_string_table_resource_get_string_by_string_identifier(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libwrc_string_table_resource_get_utf8_string(
-		  pywrc_string_table_resource->string_table_resource,
-		  string_index,
-		  string,
-		  string_size,
-		  &error );
+	          pywrc_string_table_resource->string_table_resource,
+	          string_index,
+	          string,
+	          string_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -781,9 +781,9 @@ PyObject *pywrc_string_table_resource_get_string_by_string_identifier(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) string,
-			 (Py_ssize_t) string_size - 1,
-			 NULL );
+	                 (char *) string,
+	                 (Py_ssize_t) string_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 string );

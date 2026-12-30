@@ -88,7 +88,10 @@ int libwrc_manifest_resource_initialize(
 		 "%s: unable to clear manifest resource.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 internal_manifest_resource );
+
+		return( -1 );
 	}
 	*manifest_resource = (libwrc_manifest_resource_t *) internal_manifest_resource;
 

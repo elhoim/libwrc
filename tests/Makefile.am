@@ -45,6 +45,7 @@ check_SCRIPTS = \
 
 check_PROGRAMS = \
 	wrc_test_data_descriptor \
+	wrc_test_debug \
 	wrc_test_error \
 	wrc_test_io_handle \
 	wrc_test_language_entry \
@@ -62,6 +63,7 @@ check_PROGRAMS = \
 	wrc_test_string_table_resource \
 	wrc_test_support \
 	wrc_test_table_entry \
+	wrc_test_tools_getopt \
 	wrc_test_tools_info_handle \
 	wrc_test_tools_output \
 	wrc_test_tools_signal \
@@ -79,6 +81,28 @@ wrc_test_data_descriptor_SOURCES = \
 	wrc_test_unused.h
 
 wrc_test_data_descriptor_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libwrc/libwrc.la \
+	@LIBCERROR_LIBADD@
+
+wrc_test_debug_SOURCES = \
+	wrc_test_debug.c \
+	wrc_test_functions.c wrc_test_functions.h \
+	wrc_test_libbfio.h \
+	wrc_test_libcerror.h \
+	wrc_test_libwrc.h \
+	wrc_test_macros.h \
+	wrc_test_memory.c wrc_test_memory.h \
+	wrc_test_unused.h
+
+wrc_test_debug_LDADD = \
 	@LIBBFIO_LIBADD@ \
 	@LIBCPATH_LIBADD@ \
 	@LIBCFILE_LIBADD@ \
@@ -347,6 +371,15 @@ wrc_test_table_entry_LDADD = \
 	../libwrc/libwrc.la \
 	@LIBCERROR_LIBADD@
 
+wrc_test_tools_getopt_SOURCES = \
+	../wrctools/wrctools_getopt.c ../wrctools/wrctools_getopt.h \
+	wrc_test_macros.h \
+	wrc_test_tools_getopt.c \
+	wrc_test_unused.h
+
+wrc_test_tools_getopt_LDADD = \
+	../libwrc/libwrc.la
+
 wrc_test_tools_info_handle_SOURCES = \
 	../wrctools/info_handle.c ../wrctools/info_handle.h \
 	wrc_test_libcerror.h \
@@ -385,6 +418,7 @@ wrc_test_tools_output_LDADD = \
 
 wrc_test_tools_signal_SOURCES = \
 	../wrctools/wrctools_signal.c ../wrctools/wrctools_signal.h \
+	wrc_test_function_hooks.c wrc_test_function_hooks.h \
 	wrc_test_libcerror.h \
 	wrc_test_macros.h \
 	wrc_test_tools_signal.c \

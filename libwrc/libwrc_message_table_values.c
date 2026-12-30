@@ -26,11 +26,11 @@
 #include "libwrc_data_descriptor.h"
 #include "libwrc_definitions.h"
 #include "libwrc_io_handle.h"
+#include "libwrc_language_entry.h"
 #include "libwrc_libbfio.h"
 #include "libwrc_libcerror.h"
 #include "libwrc_libcnotify.h"
 #include "libwrc_libfvalue.h"
-#include "libwrc_language_entry.h"
 #include "libwrc_message_table_values.h"
 
 #include "wrc_message_table_resource.h"
@@ -246,7 +246,8 @@ int libwrc_message_table_values_read(
 			libcnotify_printf(
 			 "\n" );
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 		message_table_resource_data += sizeof( wrc_message_table_entry_descriptor_t );
 		resource_data_size          -= sizeof( wrc_message_table_entry_descriptor_t );
 
@@ -322,14 +323,14 @@ int libwrc_message_table_values_read(
 				if( ( message_table_string_flags & 0x0001 ) == 0 )
 				{
 					result = libfvalue_value_type_initialize(
-					          &( message_table_value ),
+					          &message_table_value,
 					          LIBFVALUE_VALUE_TYPE_STRING_BYTE_STREAM,
 					          error );
 				}
 				else
 				{
 					result = libfvalue_value_type_initialize(
-					          &( message_table_value ),
+					          &message_table_value,
 					          LIBFVALUE_VALUE_TYPE_STRING_UTF16,
 					          error );
 				}
@@ -368,7 +369,8 @@ int libwrc_message_table_values_read(
 				{
 					value_encoding = LIBFVALUE_CODEPAGE_UTF16_LITTLE_ENDIAN;
 				}
-/* TODO data bounds check */
+/* TODO data bounds check
+ */
 #if defined( HAVE_DEBUG_OUTPUT )
 				if( libcnotify_verbose != 0 )
 				{
@@ -456,7 +458,7 @@ int libwrc_message_table_values_read(
 					libcnotify_printf(
 					 "\n" );
 				}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
 			}
 #if defined( HAVE_DEBUG_OUTPUT )
 			else if( libcnotify_verbose != 0 )

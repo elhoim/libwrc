@@ -503,8 +503,10 @@ int info_handle_open_input(
 	}
 	else
 	{
-		/* TODO determine virtual address */
-		/* TODO create resource_section_file_io_handle */
+		/* TODO determine virtual address
+		 */
+		/* TODO create resource_section_file_io_handle
+		 */
 	}
 	if( libwrc_stream_set_virtual_address(
 	     info_handle->input_resource_stream,
@@ -1827,14 +1829,14 @@ int info_handle_mui_resource_item_fprint(
 
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libwrc_mui_resource_get_utf16_main_name_size(
-		  mui_resource,
-		  &value_string_size,
-		  error );
+	          mui_resource,
+	          &value_string_size,
+	          error );
 #else
 	result = libwrc_mui_resource_get_utf8_main_name_size(
-		  mui_resource,
-		  &value_string_size,
-		  error );
+	          mui_resource,
+	          &value_string_size,
+	          error );
 #endif
 	if( result == -1 )
 	{
@@ -1877,16 +1879,16 @@ int info_handle_mui_resource_item_fprint(
 		}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libwrc_mui_resource_get_utf16_main_name(
-			  mui_resource,
-			  (uint16_t *) value_string,
-			  value_string_size,
-			  error );
+		          mui_resource,
+		          (uint16_t *) value_string,
+		          value_string_size,
+		          error );
 #else
 		result = libwrc_mui_resource_get_utf8_main_name(
-			  mui_resource,
-			  (uint8_t *) value_string,
-			  value_string_size,
-			  error );
+		          mui_resource,
+		          (uint8_t *) value_string,
+		          value_string_size,
+		          error );
 #endif
 		if( result != 1 )
 		{
@@ -1911,14 +1913,14 @@ int info_handle_mui_resource_item_fprint(
 	}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libwrc_mui_resource_get_utf16_mui_name_size(
-		  mui_resource,
-		  &value_string_size,
-		  error );
+	          mui_resource,
+	          &value_string_size,
+	          error );
 #else
 	result = libwrc_mui_resource_get_utf8_mui_name_size(
-		  mui_resource,
-		  &value_string_size,
-		  error );
+	          mui_resource,
+	          &value_string_size,
+	          error );
 #endif
 	if( result == -1 )
 	{
@@ -1961,16 +1963,16 @@ int info_handle_mui_resource_item_fprint(
 		}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libwrc_mui_resource_get_utf16_mui_name(
-			  mui_resource,
-			  (uint16_t *) value_string,
-			  value_string_size,
-			  error );
+		          mui_resource,
+		          (uint16_t *) value_string,
+		          value_string_size,
+		          error );
 #else
 		result = libwrc_mui_resource_get_utf8_mui_name(
-			  mui_resource,
-			  (uint8_t *) value_string,
-			  value_string_size,
-			  error );
+		          mui_resource,
+		          (uint8_t *) value_string,
+		          value_string_size,
+		          error );
 #endif
 		if( result != 1 )
 		{
@@ -1995,14 +1997,14 @@ int info_handle_mui_resource_item_fprint(
 	}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libwrc_mui_resource_get_utf16_language_size(
-		  mui_resource,
-		  &value_string_size,
-		  error );
+	          mui_resource,
+	          &value_string_size,
+	          error );
 #else
 	result = libwrc_mui_resource_get_utf8_language_size(
-		  mui_resource,
-		  &value_string_size,
-		  error );
+	          mui_resource,
+	          &value_string_size,
+	          error );
 #endif
 	if( result == -1 )
 	{
@@ -2045,16 +2047,16 @@ int info_handle_mui_resource_item_fprint(
 		}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libwrc_mui_resource_get_utf16_language(
-			  mui_resource,
-			  (uint16_t *) value_string,
-			  value_string_size,
-			  error );
+		          mui_resource,
+		          (uint16_t *) value_string,
+		          value_string_size,
+		          error );
 #else
 		result = libwrc_mui_resource_get_utf8_language(
-			  mui_resource,
-			  (uint8_t *) value_string,
-			  value_string_size,
-			  error );
+		          mui_resource,
+		          (uint8_t *) value_string,
+		          value_string_size,
+		          error );
 #endif
 		if( result != 1 )
 		{
@@ -2079,14 +2081,14 @@ int info_handle_mui_resource_item_fprint(
 	}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libwrc_mui_resource_get_utf16_fallback_language_size(
-		  mui_resource,
-		  &value_string_size,
-		  error );
+	          mui_resource,
+	          &value_string_size,
+	          error );
 #else
 	result = libwrc_mui_resource_get_utf8_fallback_language_size(
-		  mui_resource,
-		  &value_string_size,
-		  error );
+	          mui_resource,
+	          &value_string_size,
+	          error );
 #endif
 	if( result == -1 )
 	{
@@ -2129,16 +2131,16 @@ int info_handle_mui_resource_item_fprint(
 		}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libwrc_mui_resource_get_utf16_fallback_language(
-			  mui_resource,
-			  (uint16_t *) value_string,
-			  value_string_size,
-			  error );
+		          mui_resource,
+		          (uint16_t *) value_string,
+		          value_string_size,
+		          error );
 #else
 		result = libwrc_mui_resource_get_utf8_fallback_language(
-			  mui_resource,
-			  (uint8_t *) value_string,
-			  value_string_size,
-			  error );
+		          mui_resource,
+		          (uint8_t *) value_string,
+		          value_string_size,
+		          error );
 #endif
 		if( result != 1 )
 		{
@@ -3115,7 +3117,7 @@ int info_handle_version_information_resource_item_fprint(
 		 "%s: unable to retrieve file version.",
 		 function );
 
-		return( -1 );
+		goto on_error;
 	}
 	fprintf(
 	 info_handle->notify_stream,
@@ -3137,7 +3139,7 @@ int info_handle_version_information_resource_item_fprint(
 		 "%s: unable to retrieve product version.",
 		 function );
 
-		return( -1 );
+		goto on_error;
 	}
 	fprintf(
 	 info_handle->notify_stream,
@@ -3147,7 +3149,8 @@ int info_handle_version_information_resource_item_fprint(
 	 ( value_64bit >> 16 ) & 0xffff,
 	 value_64bit & 0xffff );
 
-/* TODO add more info */
+/* TODO add more info
+ */
 
 	fprintf(
 	 info_handle->notify_stream,
@@ -3764,7 +3767,8 @@ int info_handle_resource_hierarchy_fprint(
 					break;
 
 				case LIBWRC_RESOURCE_TYPE_DIALOG:
-/* TODO determine if there is a better name to map e.g. POPUP */
+/* TODO determine if there is a better name to map e.g. POPUP
+ */
 					resource_name = _SYSTEM_STRING( "DIALOG" );
 					break;
 
@@ -3773,7 +3777,8 @@ int info_handle_resource_hierarchy_fprint(
 					break;
 
 				case LIBWRC_RESOURCE_TYPE_FONT_DIRECTORY:
-/* TODO determine if there is a better name to map to */
+/* TODO determine if there is a better name to map to
+ */
 					resource_name = _SYSTEM_STRING( "FONT_DIRECTORY" );
 					break;
 
@@ -3786,7 +3791,8 @@ int info_handle_resource_hierarchy_fprint(
 					break;
 
 				case LIBWRC_RESOURCE_TYPE_RAW_DATA:
-/* TODO determine if there is a better name to map e.g. RCDATA */
+/* TODO determine if there is a better name to map e.g. RCDATA
+ */
 					resource_name = _SYSTEM_STRING( "RAW_DATA" );
 					break;
 
@@ -3795,12 +3801,14 @@ int info_handle_resource_hierarchy_fprint(
 					break;
 
 				case LIBWRC_RESOURCE_TYPE_GROUP_CURSOR:
-/* TODO determine if there is a better name to map to */
+/* TODO determine if there is a better name to map to
+ */
 					resource_name = _SYSTEM_STRING( "GROUP_CURSOR" );
 					break;
 
 				case LIBWRC_RESOURCE_TYPE_GROUP_ICON:
-/* TODO determine if there is a better name to map to */
+/* TODO determine if there is a better name to map to
+ */
 					resource_name = _SYSTEM_STRING( "GROUP_ICON" );
 					break;
 
@@ -3809,12 +3817,13 @@ int info_handle_resource_hierarchy_fprint(
 					break;
 
 				case LIBWRC_RESOURCE_TYPE_DIALOG_INCLUDE:
-/* TODO determine if there is a better name to map to */
+/* TODO determine if there is a better name to map to
+ */
 					resource_name = _SYSTEM_STRING( "DIALOG_INCLUDE" );
 					break;
 
 				case LIBWRC_RESOURCE_TYPE_PLUG_AND_PLAY:
-					resource_name = _SYSTEM_STRING ("PLUGPLAY" );
+					resource_name = _SYSTEM_STRING( "PLUGPLAY" );
 					break;
 
 				case LIBWRC_RESOURCE_TYPE_VXD:
@@ -3822,12 +3831,14 @@ int info_handle_resource_hierarchy_fprint(
 					break;
 
 				case LIBWRC_RESOURCE_TYPE_ANIMATED_CURSOR:
-/* TODO determine if there is a better name to map to */
+/* TODO determine if there is a better name to map to
+ */
 					resource_name = _SYSTEM_STRING( "ANIMATED_CURSOR" );
 					break;
 
 				case LIBWRC_RESOURCE_TYPE_ANIMATED_ICON:
-/* TODO determine if there is a better name to map to */
+/* TODO determine if there is a better name to map to
+ */
 					resource_name = _SYSTEM_STRING( "ANIMATED_ICON" );
 					break;
 
@@ -3836,7 +3847,8 @@ int info_handle_resource_hierarchy_fprint(
 					break;
 
 				case LIBWRC_RESOURCE_TYPE_MANIFEST:
-/* TODO determine if there is a better name to map to */
+/* TODO determine if there is a better name to map to
+ */
 					resource_name = _SYSTEM_STRING( "MANIFEST" );
 					break;
 
@@ -4146,7 +4158,8 @@ int info_handle_stream_fprint(
 					break;
 
 				case LIBWRC_RESOURCE_TYPE_DIALOG:
-/* TODO determine if there is a better name to map e.g. POPUP */
+/* TODO determine if there is a better name to map e.g. POPUP
+ */
 					resource_name = _SYSTEM_STRING( "DIALOG" );
 					break;
 
@@ -4155,7 +4168,8 @@ int info_handle_stream_fprint(
 					break;
 
 				case LIBWRC_RESOURCE_TYPE_FONT_DIRECTORY:
-/* TODO determine if there is a better name to map to */
+/* TODO determine if there is a better name to map to
+ */
 					resource_name = _SYSTEM_STRING( "FONT_DIRECTORY" );
 					break;
 
@@ -4168,7 +4182,8 @@ int info_handle_stream_fprint(
 					break;
 
 				case LIBWRC_RESOURCE_TYPE_RAW_DATA:
-/* TODO determine if there is a better name to map e.g. RCDATA */
+/* TODO determine if there is a better name to map e.g. RCDATA
+ */
 					resource_name = _SYSTEM_STRING( "RAW_DATA" );
 					break;
 
@@ -4177,12 +4192,14 @@ int info_handle_stream_fprint(
 					break;
 
 				case LIBWRC_RESOURCE_TYPE_GROUP_CURSOR:
-/* TODO determine if there is a better name to map to */
+/* TODO determine if there is a better name to map to
+ */
 					resource_name = _SYSTEM_STRING( "GROUP_CURSOR" );
 					break;
 
 				case LIBWRC_RESOURCE_TYPE_GROUP_ICON:
-/* TODO determine if there is a better name to map to */
+/* TODO determine if there is a better name to map to
+ */
 					resource_name = _SYSTEM_STRING( "GROUP_ICON" );
 					break;
 
@@ -4191,12 +4208,13 @@ int info_handle_stream_fprint(
 					break;
 
 				case LIBWRC_RESOURCE_TYPE_DIALOG_INCLUDE:
-/* TODO determine if there is a better name to map to */
+/* TODO determine if there is a better name to map to
+ */
 					resource_name = _SYSTEM_STRING( "DIALOG_INCLUDE" );
 					break;
 
 				case LIBWRC_RESOURCE_TYPE_PLUG_AND_PLAY:
-					resource_name = _SYSTEM_STRING ("PLUGPLAY" );
+					resource_name = _SYSTEM_STRING( "PLUGPLAY" );
 					break;
 
 				case LIBWRC_RESOURCE_TYPE_VXD:
@@ -4204,12 +4222,14 @@ int info_handle_stream_fprint(
 					break;
 
 				case LIBWRC_RESOURCE_TYPE_ANIMATED_CURSOR:
-/* TODO determine if there is a better name to map to */
+/* TODO determine if there is a better name to map to
+ */
 					resource_name = _SYSTEM_STRING( "ANIMATED_CURSOR" );
 					break;
 
 				case LIBWRC_RESOURCE_TYPE_ANIMATED_ICON:
-/* TODO determine if there is a better name to map to */
+/* TODO determine if there is a better name to map to
+ */
 					resource_name = _SYSTEM_STRING( "ANIMATED_ICON" );
 					break;
 
@@ -4218,7 +4238,8 @@ int info_handle_stream_fprint(
 					break;
 
 				case LIBWRC_RESOURCE_TYPE_MANIFEST:
-/* TODO determine if there is a better name to map to */
+/* TODO determine if there is a better name to map to
+ */
 					resource_name = _SYSTEM_STRING( "MANIFEST" );
 					break;
 

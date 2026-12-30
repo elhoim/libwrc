@@ -28,8 +28,8 @@
 #include "libwrc_data_descriptor.h"
 #include "libwrc_io_handle.h"
 #include "libwrc_language_entry.h"
-#include "libwrc_libcerror.h"
 #include "libwrc_libbfio.h"
+#include "libwrc_libcerror.h"
 
 #if defined( __cplusplus )
 extern "C" {

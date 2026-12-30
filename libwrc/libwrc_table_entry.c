@@ -85,7 +85,12 @@ int libwrc_table_entry_initialize(
 		 "%s: unable to clear table entry.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *table_entry );
+
+		*table_entry = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

@@ -96,7 +96,10 @@ int libwrc_version_information_resource_initialize(
 		 "%s: unable to clear version information resource.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 internal_version_information_resource );
+
+		return( -1 );
 	}
 	*version_information_resource = (libwrc_version_information_resource_t *) internal_version_information_resource;
 
@@ -309,7 +312,8 @@ ssize_t libwrc_internal_version_information_resource_read_string_file_informatio
 			 0 );
 		}
 #endif
-/* TODO convert string */
+/* TODO convert string
+ */
 		if( ( data_offset % 4 ) != 0 )
 		{
 			alignment_padding_size = 4 - ( data_offset % 4 );
@@ -341,13 +345,14 @@ ssize_t libwrc_internal_version_information_resource_read_string_file_informatio
 		}
 		if( value_data_type == 1 )
 		{
-/* TODO check value_data_size == 0 ? */
+/* TODO check value_data_size == 0 ?
+ */
 			read_count = libwrc_internal_version_information_resource_read_string_table(
-				      internal_version_information_resource,
-				      data,
-				      data_size,
-				      data_offset,
-				      error );
+			              internal_version_information_resource,
+			              data,
+			              data_size,
+			              data_offset,
+			              error );
 
 			if( read_count == -1 )
 			{
@@ -362,7 +367,8 @@ ssize_t libwrc_internal_version_information_resource_read_string_file_informatio
 			}
 			data_offset += read_count;
 		}
-/* TODO print unsupported type warning */
+/* TODO print unsupported type warning
+ */
 		calculated_value_data_size = data_offset - data_start_offset;
 
 		if( calculated_value_data_size < string_data_size )
@@ -552,7 +558,8 @@ ssize_t libwrc_internal_version_information_resource_read_string_table(
 			 0 );
 		}
 #endif
-/* TODO convert string */
+/* TODO convert string
+ */
 		if( ( data_offset % 4 ) != 0 )
 		{
 			alignment_padding_size = 4 - ( data_offset % 4 );
@@ -584,7 +591,8 @@ ssize_t libwrc_internal_version_information_resource_read_string_table(
 		}
 		if( value_data_type == 0 )
 		{
-/* TODO check value data size is in bounds */
+/* TODO check value data size is in bounds
+ */
 #if defined( HAVE_DEBUG_OUTPUT )
 			if( libcnotify_verbose != 0 )
 			{
@@ -601,15 +609,16 @@ ssize_t libwrc_internal_version_information_resource_read_string_table(
 		}
 		else if( value_data_type == 1 )
 		{
-/* TODO check value_data_size == 0 ? */
+/* TODO check value_data_size == 0 ?
+ */
 			while( ( data_offset + 2 ) < ( data_start_offset + string_data_size ) )
 			{
 				read_count = libwrc_internal_version_information_resource_read_string(
-					      internal_version_information_resource,
-					      data,
-					      data_size,
-					      data_offset,
-					      error );
+				              internal_version_information_resource,
+				              data,
+				              data_size,
+				              data_offset,
+				              error );
 
 				if( read_count == -1 )
 				{
@@ -662,7 +671,8 @@ ssize_t libwrc_internal_version_information_resource_read_string_table(
 				}
 			}
 		}
-/* TODO print unsupported type warning */
+/* TODO print unsupported type warning
+ */
 		calculated_value_data_size = data_offset - data_start_offset;
 
 		if( calculated_value_data_size < string_data_size )
@@ -826,8 +836,10 @@ ssize_t libwrc_internal_version_information_resource_read_string(
 			 value_data_type );
 		}
 #endif
-/* TODO check value_data_size == 0 ? */
-/* TODO handle value_data_type != 1 */
+/* TODO check value_data_size == 0 ?
+ */
+/* TODO handle value_data_type != 1
+ */
 #if defined( HAVE_DEBUG_OUTPUT )
 		value_string_offset = data_offset;
 		value_string_size = 0;
@@ -858,7 +870,8 @@ ssize_t libwrc_internal_version_information_resource_read_string(
 			 0 );
 		}
 #endif
-/* TODO convert string */
+/* TODO convert string
+ */
 		if( ( data_offset % 4 ) != 0 )
 		{
 #if defined( HAVE_DEBUG_OUTPUT )
@@ -886,7 +899,7 @@ ssize_t libwrc_internal_version_information_resource_read_string(
 				 0 );
 			}
 			data_offset += alignment_padding_size;
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
 		}
 #if defined( HAVE_DEBUG_OUTPUT )
 		value_string_offset = data_offset;
@@ -1079,8 +1092,10 @@ ssize_t libwrc_internal_version_information_resource_read_variable_file_informat
 			 value_data_type );
 		}
 #endif
-/* TODO check value_data_size == 0 ? */
-/* TODO handle value_data_type != 1 */
+/* TODO check value_data_size == 0 ?
+ */
+/* TODO handle value_data_type != 1
+ */
 #if defined( HAVE_DEBUG_OUTPUT )
 		value_string_offset = data_offset;
 		value_string_size  = 0;
@@ -1111,7 +1126,8 @@ ssize_t libwrc_internal_version_information_resource_read_variable_file_informat
 			 0 );
 		}
 #endif
-/* TODO convert string */
+/* TODO convert string
+ */
 		if( ( data_offset % 4 ) != 0 )
 		{
 			alignment_padding_size = 4 - ( data_offset % 4 );
@@ -1144,11 +1160,11 @@ ssize_t libwrc_internal_version_information_resource_read_variable_file_informat
 		while( ( data_offset + 2 ) < ( data_start_offset + string_data_size ) )
 		{
 			read_count = libwrc_internal_version_information_resource_read_variable(
-				      internal_version_information_resource,
-				      data,
-				      data_size,
-				      data_offset,
-				      error );
+			              internal_version_information_resource,
+			              data,
+			              data_size,
+			              data_offset,
+			              error );
 
 			if( read_count == -1 )
 			{
@@ -1329,8 +1345,10 @@ ssize_t libwrc_internal_version_information_resource_read_variable(
 			 value_data_type );
 		}
 #endif
-/* TODO check value_data_size == 0 ? */
-/* TODO handle value_data_type != 1 */
+/* TODO check value_data_size == 0 ?
+ */
+/* TODO handle value_data_type != 1
+ */
 #if defined( HAVE_DEBUG_OUTPUT )
 		value_string_offset = data_offset;
 		value_string_size = 0;
@@ -1361,7 +1379,8 @@ ssize_t libwrc_internal_version_information_resource_read_variable(
 			 0 );
 		}
 #endif
-/* TODO convert string */
+/* TODO convert string
+ */
 		if( ( data_offset % 4 ) != 0 )
 		{
 #if defined( HAVE_DEBUG_OUTPUT )
@@ -1389,9 +1408,10 @@ ssize_t libwrc_internal_version_information_resource_read_variable(
 				 0 );
 			}
 			data_offset += alignment_padding_size;
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
 		}
-/* TODO */
+/* TODO
+ */
 
 #if defined( HAVE_DEBUG_OUTPUT )
 		if( libcnotify_verbose != 0 )
@@ -1618,7 +1638,8 @@ int libwrc_version_information_resource_read(
 #endif
 		data_offset += alignment_padding_size;
 	}
-/* TODO refactor to separate function? */
+/* TODO refactor to separate function?
+ */
 	if( value_data_size > 0 )
 	{
 		if( ( value_data_size < 52 )

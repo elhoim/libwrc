@@ -89,7 +89,12 @@ int libwrc_data_descriptor_initialize(
 		 "%s: unable to clear data descriptor.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *data_descriptor );
+
+		*data_descriptor = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

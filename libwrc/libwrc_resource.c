@@ -509,10 +509,10 @@ int libwrc_resource_read_value(
 			{
 				case LIBWRC_RESOURCE_TYPE_STRING_TABLE:
 					result = libwrc_language_table_get_entry_by_identifier(
-						  (libwrc_language_table_t *) internal_resource->value,
-						  leaf_resource_node_entry->identifier,
-						  &existing_language_entry,
-						  error );
+					          (libwrc_language_table_t *) internal_resource->value,
+					          leaf_resource_node_entry->identifier,
+					          &existing_language_entry,
+					          error );
 
 					if( result == -1 )
 					{

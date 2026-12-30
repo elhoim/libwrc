@@ -531,6 +531,26 @@ int wrc_test_stream_open(
 	 "error",
 	 error );
 
+	/* Test open with non-existent file
+	 */
+	result = libwrc_stream_open(
+	          stream,
+	          "non_existent_wrc_test_stream_file",
+	          LIBWRC_OPEN_READ,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	/* Test open
 	 */
 	result = libwrc_stream_open(
@@ -722,6 +742,26 @@ int wrc_test_stream_open_wide(
 	WRC_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+	/* Test open with non-existent file
+	 */
+	result = libwrc_stream_open_wide(
+	          stream,
+	          L"non_existent_wrc_test_stream_file",
+	          LIBWRC_OPEN_READ,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
 
 	/* Test open
 	 */
@@ -3427,6 +3467,7 @@ int main(
      char * const argv[] )
 #endif
 {
+	FILE *file_stream                          = NULL;
 	libbfio_handle_t *file_io_handle           = NULL;
 	libcerror_error_t *error                   = NULL;
 	libwrc_stream_t *stream                    = NULL;
@@ -3434,6 +3475,7 @@ int main(
 	system_character_t *source                 = NULL;
 	system_integer_t option                    = 0;
 	size_t string_length                       = 0;
+	size_t write_count                         = 0;
 	uint64_t virtual_address                   = 0;
 	int result                                 = 0;
 
@@ -3604,7 +3646,8 @@ int main(
 
 #if defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT )
 
-		/* TODO: add tests for libwrc_stream_open_read */
+		/* TODO: add tests for libwrc_stream_open_read
+		 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT ) */
 
@@ -3696,9 +3739,70 @@ int main(
 	}
 	else
 	{
+		/* Write synthetic stream data to a temporary file for open/close tests
+		 */
+		file_stream = file_stream_open(
+		               "wrc_test_stream.rsrc",
+		               FILE_STREAM_BINARY_OPEN_WRITE );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "file_stream",
+		 file_stream );
+
+		write_count = file_stream_write(
+		               file_stream,
+		               wrc_test_stream_data1,
+		               sizeof( wrc_test_stream_data1 ) );
+
+		WRC_TEST_ASSERT_EQUAL_SIZE(
+		 "write_count",
+		 write_count,
+		 sizeof( wrc_test_stream_data1 ) );
+
+		result = file_stream_close(
+		          file_stream );
+
+		file_stream = NULL;
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		WRC_TEST_RUN_WITH_ARGS(
+		 "libwrc_stream_open",
+		 wrc_test_stream_open,
+		 _SYSTEM_STRING( "wrc_test_stream.rsrc" ),
+		 (uint32_t) 0x00001000UL );
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+
+		WRC_TEST_RUN_WITH_ARGS(
+		 "libwrc_stream_open_wide",
+		 wrc_test_stream_open_wide,
+		 _SYSTEM_STRING( "wrc_test_stream.rsrc" ),
+		 (uint32_t) 0x00001000UL );
+
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+		WRC_TEST_RUN_WITH_ARGS(
+		 "libwrc_stream_open_file_io_handle",
+		 wrc_test_stream_open_file_io_handle,
+		 _SYSTEM_STRING( "wrc_test_stream.rsrc" ),
+		 (uint32_t) 0x00001000UL );
+
 		WRC_TEST_RUN(
 		 "libwrc_stream_close",
 		 wrc_test_stream_close );
+
+		WRC_TEST_RUN_WITH_ARGS(
+		 "libwrc_stream_open_close",
+		 wrc_test_stream_open_close,
+		 _SYSTEM_STRING( "wrc_test_stream.rsrc" ),
+		 (uint32_t) 0x00001000UL );
+
+		remove(
+		 "wrc_test_stream.rsrc" );
 
 		WRC_TEST_RUN(
 		 "libwrc_stream_open_file_io_handle",
@@ -3861,6 +3965,14 @@ int main(
 	return( EXIT_SUCCESS );
 
 on_error:
+	if( file_stream != NULL )
+	{
+		file_stream_close(
+		 file_stream );
+	}
+	remove(
+	 "wrc_test_stream.rsrc" );
+
 	if( error != NULL )
 	{
 		libcerror_error_free(

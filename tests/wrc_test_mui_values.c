@@ -420,7 +420,8 @@ int main(
 	 "libwrc_mui_values_free",
 	 wrc_test_mui_values_free );
 
-	/* TODO: add tests for libwrc_mui_values_read */
+	/* TODO: add tests for libwrc_mui_values_read
+	 */
 
 	WRC_TEST_RUN(
 	 "libwrc_mui_values_get_file_type",
@@ -435,6 +436,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT ) */
+#endif
 }
 

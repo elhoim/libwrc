@@ -113,7 +113,7 @@ PyObject *pywrc_open_new_stream(
            PyObject *keywords )
 {
 	pywrc_stream_t *pywrc_stream = NULL;
-	static char *function    = "pywrc_open_new_stream";
+	static char *function        = "pywrc_open_new_stream";
 
 	PYWRC_UNREFERENCED_PARAMETER( self )
 

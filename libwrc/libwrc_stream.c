@@ -330,12 +330,12 @@ int libwrc_stream_open(
 	     filename_length + 1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set filename in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set filename in file IO handle.",
+		 function );
 
 		goto on_error;
 	}
@@ -470,12 +470,12 @@ int libwrc_stream_open_wide(
 	     filename_length + 1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set filename in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set filename in file IO handle.",
+		 function );
 
 		goto on_error;
 	}
@@ -509,7 +509,7 @@ on_error:
 	return( -1 );
 }
 
-#endif
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
 
 /* Opens a stream using a Basic File IO (bfio) handle
  * Returns 1 if successful or -1 on error
@@ -644,7 +644,7 @@ on_error:
 	{
 		libbfio_handle_close(
 		 file_io_handle,
-		 error );
+		 NULL );
 
 		internal_stream->file_io_handle_opened_in_library = 0;
 	}
@@ -708,7 +708,8 @@ int libwrc_stream_close(
 			}
 		}
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( internal_stream->file_io_handle_opened_in_library != 0 )
 	{
 		if( libbfio_handle_close(
@@ -1502,7 +1503,7 @@ int libwrc_stream_get_resource_by_utf8_name(
 	libcdata_tree_node_t *resource_node               = NULL;
 	libwrc_internal_stream_t *internal_stream         = NULL;
 	libwrc_resource_node_entry_t *resource_node_entry = NULL;
-	static char *function                             = "libwrc_stream_get_resource_by_type";
+	static char *function                             = "libwrc_stream_get_resource_by_utf8_name";
 	int number_of_resources                           = 0;
 	int resource_index                                = 0;
 	int result                                        = 0;
@@ -1677,7 +1678,7 @@ int libwrc_stream_get_resource_by_utf16_name(
 	libcdata_tree_node_t *resource_node               = NULL;
 	libwrc_internal_stream_t *internal_stream         = NULL;
 	libwrc_resource_node_entry_t *resource_node_entry = NULL;
-	static char *function                             = "libwrc_stream_get_resource_by_type";
+	static char *function                             = "libwrc_stream_get_resource_by_utf16_name";
 	int number_of_resources                           = 0;
 	int resource_index                                = 0;
 	int result                                        = 0;

@@ -202,7 +202,8 @@ int libwrc_manifest_values_read(
 		libcnotify_printf(
 		 "\n\n" );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( libwrc_language_entry_append_value(
 	     language_entry,
 	     &value_index,

@@ -437,7 +437,7 @@ PyObject *pywrc_mui_resource_copy_from_byte_stream(
  */
 PyObject *pywrc_mui_resource_get_file_type(
            pywrc_mui_resource_t *pywrc_mui_resource,
-           PyObject *arguments )
+           PyObject *arguments PYWRC_ATTRIBUTE_UNUSED )
 {
 	PyObject *integer_object = NULL;
 	libcerror_error_t *error = NULL;
@@ -489,7 +489,7 @@ PyObject *pywrc_mui_resource_get_file_type(
  */
 PyObject *pywrc_mui_resource_get_main_name(
            pywrc_mui_resource_t *pywrc_mui_resource,
-           PyObject *arguments )
+           PyObject *arguments PYWRC_ATTRIBUTE_UNUSED )
 {
 	PyObject *string_object  = NULL;
 	libcerror_error_t *error = NULL;
@@ -554,10 +554,10 @@ PyObject *pywrc_mui_resource_get_main_name(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libwrc_mui_resource_get_utf8_main_name(
-		  pywrc_mui_resource->mui_resource,
-		  main_name,
-		  main_name_size,
-		  &error );
+	          pywrc_mui_resource->mui_resource,
+	          main_name,
+	          main_name_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -579,9 +579,9 @@ PyObject *pywrc_mui_resource_get_main_name(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) main_name,
-			 (Py_ssize_t) main_name_size - 1,
-			 NULL );
+	                 (char *) main_name,
+	                 (Py_ssize_t) main_name_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 main_name );
@@ -602,7 +602,7 @@ on_error:
  */
 PyObject *pywrc_mui_resource_get_mui_name(
            pywrc_mui_resource_t *pywrc_mui_resource,
-           PyObject *arguments )
+           PyObject *arguments PYWRC_ATTRIBUTE_UNUSED )
 {
 	PyObject *string_object  = NULL;
 	libcerror_error_t *error = NULL;
@@ -667,10 +667,10 @@ PyObject *pywrc_mui_resource_get_mui_name(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libwrc_mui_resource_get_utf8_mui_name(
-		  pywrc_mui_resource->mui_resource,
-		  mui_name,
-		  mui_name_size,
-		  &error );
+	          pywrc_mui_resource->mui_resource,
+	          mui_name,
+	          mui_name_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -692,9 +692,9 @@ PyObject *pywrc_mui_resource_get_mui_name(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) mui_name,
-			 (Py_ssize_t) mui_name_size - 1,
-			 NULL );
+	                 (char *) mui_name,
+	                 (Py_ssize_t) mui_name_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 mui_name );
@@ -715,7 +715,7 @@ on_error:
  */
 PyObject *pywrc_mui_resource_get_language(
            pywrc_mui_resource_t *pywrc_mui_resource,
-           PyObject *arguments )
+           PyObject *arguments PYWRC_ATTRIBUTE_UNUSED )
 {
 	PyObject *string_object  = NULL;
 	libcerror_error_t *error = NULL;
@@ -780,10 +780,10 @@ PyObject *pywrc_mui_resource_get_language(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libwrc_mui_resource_get_utf8_language(
-		  pywrc_mui_resource->mui_resource,
-		  language,
-		  language_size,
-		  &error );
+	          pywrc_mui_resource->mui_resource,
+	          language,
+	          language_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -805,9 +805,9 @@ PyObject *pywrc_mui_resource_get_language(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) language,
-			 (Py_ssize_t) language_size - 1,
-			 NULL );
+	                 (char *) language,
+	                 (Py_ssize_t) language_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 language );
@@ -828,7 +828,7 @@ on_error:
  */
 PyObject *pywrc_mui_resource_get_fallback_language(
            pywrc_mui_resource_t *pywrc_mui_resource,
-           PyObject *arguments )
+           PyObject *arguments PYWRC_ATTRIBUTE_UNUSED )
 {
 	PyObject *string_object       = NULL;
 	libcerror_error_t *error      = NULL;
@@ -893,10 +893,10 @@ PyObject *pywrc_mui_resource_get_fallback_language(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libwrc_mui_resource_get_utf8_fallback_language(
-		  pywrc_mui_resource->mui_resource,
-		  fallback_language,
-		  fallback_language_size,
-		  &error );
+	          pywrc_mui_resource->mui_resource,
+	          fallback_language,
+	          fallback_language_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -918,9 +918,9 @@ PyObject *pywrc_mui_resource_get_fallback_language(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) fallback_language,
-			 (Py_ssize_t) fallback_language_size - 1,
-			 NULL );
+	                 (char *) fallback_language,
+	                 (Py_ssize_t) fallback_language_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 fallback_language );

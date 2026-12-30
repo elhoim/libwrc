@@ -498,7 +498,7 @@ ssize_t libwrc_resource_item_read_buffer(
 	if( ( size > (size64_t) internal_resource_item->resource_node_entry->data_descriptor->size )
 	 || ( (size64_t) internal_resource_item->current_offset > ( (size64_t) internal_resource_item->resource_node_entry->data_descriptor->size - size ) ) )
 	{
-		size = (size_t)( (off64_t) internal_resource_item->resource_node_entry->data_descriptor->size - internal_resource_item->current_offset );
+		size = (size_t) ( (off64_t) internal_resource_item->resource_node_entry->data_descriptor->size - internal_resource_item->current_offset );
 	}
 	data_offset  = internal_resource_item->resource_node_entry->data_descriptor->virtual_address;
 	data_offset -= internal_resource_item->io_handle->virtual_address;

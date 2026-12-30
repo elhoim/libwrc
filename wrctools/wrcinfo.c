@@ -204,6 +204,11 @@ int main( int argc, char * const argv[] )
 
 				return( EXIT_FAILURE );
 
+			case (system_integer_t) 'c':
+				option_codepage = optarg;
+
+				break;
+
 			case (system_integer_t) 'h':
 				wrctools_getopt_usage_fprint(
 				 stdout,
