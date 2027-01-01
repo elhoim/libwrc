@@ -2451,6 +2451,664 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libwrc_mui_resource_read function with invalid arguments on a resource that has not been read
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_mui_resource_read_invalid_arguments(
+     void )
+{
+	libcerror_error_t *error            = NULL;
+	libwrc_mui_resource_t *mui_resource = NULL;
+	int result                          = 0;
+
+	/* Initialize test
+	 */
+	result = libwrc_mui_resource_initialize(
+	          &mui_resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error cases
+	 */
+	result = libwrc_mui_resource_read(
+	          mui_resource,
+	          NULL,
+	          232,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_mui_resource_read(
+	          mui_resource,
+	          wrc_test_mui_resource_data1,
+	          0,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_mui_resource_read(
+	          mui_resource,
+	          wrc_test_mui_resource_data1,
+	          (size_t) SSIZE_MAX + 1,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_mui_resource_free(
+	          &mui_resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( mui_resource != NULL )
+	{
+		libwrc_mui_resource_free(
+		 &mui_resource,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#if defined( HAVE_WRC_TEST_MEMORY )
+
+/* Tests the libwrc_mui_resource_read function with a memory function failing at every possible call
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_mui_resource_read_memory_failures(
+     int *attempts_before_fail )
+{
+	libcerror_error_t *error            = NULL;
+	libwrc_mui_resource_t *mui_resource = NULL;
+	int result                          = 0;
+	int test_number                     = 0;
+
+	for( test_number = 0;
+	     test_number < 1000;
+	     test_number++ )
+	{
+		result = libwrc_mui_resource_initialize(
+		          &mui_resource,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		*attempts_before_fail = test_number;
+
+		result = libwrc_mui_resource_read(
+		          mui_resource,
+		          wrc_test_mui_resource_data1,
+		          232,
+		          &error );
+
+		if( *attempts_before_fail != -1 )
+		{
+			/* All calls of the memory function were successful
+			 */
+			*attempts_before_fail = -1;
+
+			break;
+		}
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		result = libwrc_mui_resource_free(
+		          &mui_resource,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	WRC_TEST_ASSERT_LESS_THAN_INT(
+	 "test_number",
+	 test_number,
+	 1000 );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libwrc_mui_resource_free(
+	          &mui_resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	*attempts_before_fail = -1;
+
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( mui_resource != NULL )
+	{
+		libwrc_mui_resource_free(
+		 &mui_resource,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( HAVE_WRC_TEST_MEMORY ) */
+
+#if defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT )
+
+/* Tests the libwrc_mui_resource functions to get a name or language that is missing, too large or unsupported
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_mui_resource_get_unavailable_names(
+     void )
+{
+	uint8_t utf8_string[ 64 ];
+	uint16_t utf16_string[ 64 ];
+
+	struct
+	{
+		int (*get_utf8_size)(libwrc_mui_resource_t *, size_t *, libcerror_error_t **);
+		int (*get_utf8)(libwrc_mui_resource_t *, uint8_t *, size_t, libcerror_error_t **);
+		int (*get_utf16_size)(libwrc_mui_resource_t *, size_t *, libcerror_error_t **);
+		int (*get_utf16)(libwrc_mui_resource_t *, uint16_t *, size_t, libcerror_error_t **);
+	}
+	functions[ 4 ] = {
+		{ &libwrc_mui_resource_get_utf8_main_name_size, &libwrc_mui_resource_get_utf8_main_name,
+		  &libwrc_mui_resource_get_utf16_main_name_size, &libwrc_mui_resource_get_utf16_main_name },
+		{ &libwrc_mui_resource_get_utf8_mui_name_size, &libwrc_mui_resource_get_utf8_mui_name,
+		  &libwrc_mui_resource_get_utf16_mui_name_size, &libwrc_mui_resource_get_utf16_mui_name },
+		{ &libwrc_mui_resource_get_utf8_language_size, &libwrc_mui_resource_get_utf8_language,
+		  &libwrc_mui_resource_get_utf16_language_size, &libwrc_mui_resource_get_utf16_language },
+		{ &libwrc_mui_resource_get_utf8_fallback_language_size, &libwrc_mui_resource_get_utf8_fallback_language,
+		  &libwrc_mui_resource_get_utf16_fallback_language_size, &libwrc_mui_resource_get_utf16_fallback_language } };
+
+	libcerror_error_t *error            = NULL;
+	libwrc_mui_resource_t *mui_resource = NULL;
+	size_t string_size                  = 0;
+	int function_index                  = 0;
+	int result                          = 0;
+
+	/* Initialize test
+	 */
+	result = libwrc_mui_resource_initialize(
+	          &mui_resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* A resource that has not been read has no names
+	 */
+	for( function_index = 0;
+	     function_index < 4;
+	     function_index++ )
+	{
+		result = functions[ function_index ].get_utf8_size(
+		          mui_resource,
+		          &string_size,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		WRC_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		result = functions[ function_index ].get_utf8(
+		          mui_resource,
+		          utf8_string,
+		          64,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		WRC_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		result = functions[ function_index ].get_utf16_size(
+		          mui_resource,
+		          &string_size,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		WRC_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		result = functions[ function_index ].get_utf16(
+		          mui_resource,
+		          utf16_string,
+		          64,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		WRC_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
+	result = libwrc_mui_resource_read(
+	          mui_resource,
+	          wrc_test_mui_resource_data1,
+	          232,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* A string that is too small to hold the name
+	 */
+	for( function_index = 0;
+	     function_index < 4;
+	     function_index++ )
+	{
+		result = functions[ function_index ].get_utf8_size(
+		          mui_resource,
+		          &string_size,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = functions[ function_index ].get_utf8(
+		          mui_resource,
+		          utf8_string,
+		          1,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		result = functions[ function_index ].get_utf16(
+		          mui_resource,
+		          utf16_string,
+		          1,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* A UTF-16 stream with an odd number of bytes
+	 */
+	( (libwrc_internal_mui_resource_t *) mui_resource )->main_name_size         = 1;
+	( (libwrc_internal_mui_resource_t *) mui_resource )->mui_name_size          = 1;
+	( (libwrc_internal_mui_resource_t *) mui_resource )->language_size          = 1;
+	( (libwrc_internal_mui_resource_t *) mui_resource )->fallback_language_size = 1;
+
+	for( function_index = 0;
+	     function_index < 4;
+	     function_index++ )
+	{
+		result = functions[ function_index ].get_utf8_size(
+		          mui_resource,
+		          &string_size,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		result = functions[ function_index ].get_utf16_size(
+		          mui_resource,
+		          &string_size,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	result = libwrc_mui_resource_free(
+	          &mui_resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( mui_resource != NULL )
+	{
+		libwrc_mui_resource_free(
+		 &mui_resource,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libwrc_mui_resource_read function with names that are already set and truncated data
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_mui_resource_read_damaged_data(
+     void )
+{
+	uint8_t data[ 232 ];
+
+	libcerror_error_t *error                              = NULL;
+	libwrc_internal_mui_resource_t *internal_mui_resource = NULL;
+	libwrc_mui_resource_t *mui_resource                   = NULL;
+	uint8_t **members[ 3 ]                                = { NULL, NULL, NULL };
+	size_t data_size                                      = 0;
+	int member_index                                      = 0;
+	int result                                            = 0;
+
+	/* Initialize test
+	 */
+	result = libwrc_mui_resource_initialize(
+	          &mui_resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	internal_mui_resource = (libwrc_internal_mui_resource_t *) mui_resource;
+
+	members[ 0 ] = &( internal_mui_resource->mui_name );
+	members[ 1 ] = &( internal_mui_resource->language );
+	members[ 2 ] = &( internal_mui_resource->fallback_language );
+
+	for( member_index = 0;
+	     member_index < 3;
+	     member_index++ )
+	{
+		*( members[ member_index ] ) = data;
+
+		result = libwrc_mui_resource_read(
+		          mui_resource,
+		          wrc_test_mui_resource_data1,
+		          232,
+		          &error );
+
+		*( members[ member_index ] ) = NULL;
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	result = libwrc_mui_resource_free(
+	          &mui_resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* The MUI header is 132 bytes and the last value of the MUI data ends at offset 228
+	 */
+	for( data_size = 132;
+	     data_size < 228;
+	     data_size++ )
+	{
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "data",
+		 memory_copy(
+		  data,
+		  wrc_test_mui_resource_data1,
+		  232 ) );
+
+		/* Set the MUI data size to the truncated size
+		 */
+		data[ 4 ] = (uint8_t) data_size;
+
+		result = libwrc_mui_resource_initialize(
+		          &mui_resource,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libwrc_mui_resource_read(
+		          mui_resource,
+		          data,
+		          data_size,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		result = libwrc_mui_resource_free(
+		          &mui_resource,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	/* Values of size 0, with data truncated between 2 value descriptors
+	 * The fixed size part of the MUI header is 84 bytes
+	 */
+	for( data_size = 84;
+	     data_size < 132;
+	     data_size++ )
+	{
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "data",
+		 memory_copy(
+		  data,
+		  wrc_test_mui_resource_data1,
+		  232 ) );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "data",
+		 memory_set(
+		  &( data[ 84 ] ),
+		  0,
+		  48 ) );
+
+		/* Set the MUI data size to the truncated size
+		 */
+		data[ 4 ] = (uint8_t) data_size;
+
+		result = libwrc_mui_resource_initialize(
+		          &mui_resource,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libwrc_mui_resource_read(
+		          mui_resource,
+		          data,
+		          data_size,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		result = libwrc_mui_resource_free(
+		          &mui_resource,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( mui_resource != NULL )
+	{
+		libwrc_mui_resource_free(
+		 &mui_resource,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT ) */
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -2481,6 +3139,40 @@ int main(
 	WRC_TEST_RUN(
 	 "libwrc_mui_resource_read",
 	 wrc_test_mui_resource_read );
+
+	WRC_TEST_RUN(
+	 "libwrc_mui_resource_read_invalid_arguments",
+	 wrc_test_mui_resource_read_invalid_arguments );
+
+#if defined( HAVE_WRC_TEST_MEMORY )
+
+	WRC_TEST_RUN_WITH_ARGS(
+	 "libwrc_mui_resource_read with malloc failing",
+	 wrc_test_mui_resource_read_memory_failures,
+	 &wrc_test_malloc_attempts_before_fail );
+
+#if defined( OPTIMIZATION_DISABLED )
+
+	WRC_TEST_RUN_WITH_ARGS(
+	 "libwrc_mui_resource_read with memcpy failing",
+	 wrc_test_mui_resource_read_memory_failures,
+	 &wrc_test_memcpy_attempts_before_fail );
+
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+
+#endif /* defined( HAVE_WRC_TEST_MEMORY ) */
+
+#if defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT )
+
+	WRC_TEST_RUN(
+	 "libwrc_mui_resource_get_unavailable_names",
+	 wrc_test_mui_resource_get_unavailable_names );
+
+	WRC_TEST_RUN(
+	 "libwrc_mui_resource_read_damaged_data",
+	 wrc_test_mui_resource_read_damaged_data );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT ) */
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 

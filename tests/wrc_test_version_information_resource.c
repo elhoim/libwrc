@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -84,6 +85,24 @@ uint8_t wrc_test_version_information_resource_data1[ 764 ] = {
 	0x66, 0x00, 0x6f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x24, 0x00, 0x04, 0x00, 0x00, 0x00, 0x54, 0x00,
 	0x72, 0x00, 0x61, 0x00, 0x6e, 0x00, 0x73, 0x00, 0x6c, 0x00, 0x61, 0x00, 0x74, 0x00, 0x69, 0x00,
 	0x6f, 0x00, 0x6e, 0x00, 0x00, 0x00, 0x00, 0x00, 0x09, 0x04, 0xe4, 0x04 };
+
+uint8_t wrc_test_version_information_resource_data2[ 256 ] = {
+	0x00, 0x01, 0x36, 0x00, 0x00, 0x00, 0x56, 0x00, 0x53, 0x00, 0x5f, 0x00, 0x56, 0x00, 0x45, 0x00,
+	0x52, 0x00, 0x53, 0x00, 0x49, 0x00, 0x4f, 0x00, 0x4e, 0x00, 0x5f, 0x00, 0x49, 0x00, 0x4e, 0x00,
+	0x46, 0x00, 0x4f, 0x00, 0x00, 0x00, 0x00, 0x00, 0xbd, 0x04, 0xef, 0xfe, 0x00, 0x00, 0x01, 0x00,
+	0x02, 0x00, 0x01, 0x00, 0x04, 0x00, 0x03, 0x00, 0x06, 0x00, 0x05, 0x00, 0x08, 0x00, 0x07, 0x00,
+	0x3f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x54, 0x00, 0x00, 0x00, 0x01, 0x00, 0x53, 0x00, 0x74, 0x00, 0x72, 0x00, 0x69, 0x00, 0x6e, 0x00,
+	0x67, 0x00, 0x46, 0x00, 0x69, 0x00, 0x6c, 0x00, 0x65, 0x00, 0x49, 0x00, 0x6e, 0x00, 0x66, 0x00,
+	0x6f, 0x00, 0x21, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2c, 0x00, 0x00, 0x00, 0x01, 0x00, 0x30, 0x00,
+	0x34, 0x00, 0x30, 0x00, 0x39, 0x00, 0x30, 0x00, 0x34, 0x00, 0x65, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x0c, 0x00, 0x00, 0x00, 0x01, 0x00, 0x41, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x4c, 0x00, 0x00, 0x00, 0x01, 0x00, 0x56, 0x00, 0x61, 0x00, 0x72, 0x00,
+	0x46, 0x00, 0x69, 0x00, 0x6c, 0x00, 0x65, 0x00, 0x49, 0x00, 0x6e, 0x00, 0x66, 0x00, 0x6f, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x24, 0x00, 0x04, 0x00, 0x00, 0x00, 0x54, 0x00, 0x72, 0x00, 0x61, 0x00,
+	0x6e, 0x00, 0x73, 0x00, 0x6c, 0x00, 0x61, 0x00, 0x74, 0x00, 0x69, 0x00, 0x6f, 0x00, 0x6e, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x09, 0x04, 0xe4, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
 
 /* Tests the libwrc_version_information_resource_initialize function
  * Returns 1 if successful or 0 if not
@@ -630,6 +649,208 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libwrc_version_information_resource_read function with data that requires alignment padding
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_version_information_resource_read_padded_data(
+     void )
+{
+	libcerror_error_t *error                                            = NULL;
+	libwrc_version_information_resource_t *version_information_resource = NULL;
+	uint64_t file_version                                               = 0;
+	uint64_t product_version                                            = 0;
+	int result                                                          = 0;
+
+	/* Initialize test
+	 */
+	result = libwrc_version_information_resource_initialize(
+	          &version_information_resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular cases
+	 */
+	result = libwrc_version_information_resource_read(
+	          version_information_resource,
+	          wrc_test_version_information_resource_data2,
+	          256,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libwrc_version_information_resource_get_file_version(
+	          version_information_resource,
+	          &file_version,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_EQUAL_UINT64(
+	 "file_version",
+	 file_version,
+	 (uint64_t) 0x0001000200030004ULL );
+
+	result = libwrc_version_information_resource_get_product_version(
+	          version_information_resource,
+	          &product_version,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_EQUAL_UINT64(
+	 "product_version",
+	 product_version,
+	 (uint64_t) 0x0005000600070008ULL );
+
+	/* Clean up
+	 */
+	result = libwrc_version_information_resource_free(
+	          &version_information_resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( version_information_resource != NULL )
+	{
+		libwrc_version_information_resource_free(
+		 &version_information_resource,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libwrc_version_information_resource_read function with damaged data
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_version_information_resource_read_damaged_data(
+     void )
+{
+	uint8_t data[ 256 ];
+
+	/* Every entry sets the byte at offset to byte_value and reads data_size bytes
+	 */
+	struct
+	{
+		size_t data_size;
+		size_t offset;
+		uint8_t byte_value;
+	}
+	damages[ 11 ] = {
+		/* Signature */
+		{ 256, 6, 'X' },
+		/* Alignment padding after the signature exceeds the data size */
+		{ 39, 0, 0x00 },
+		/* Value data size smaller than the fixed file information */
+		{ 256, 2, 51 },
+		/* Alignment padding after the value data exceeds the data size */
+		{ 95, 0, 0x00 },
+		/* Data too small to hold the string file information */
+		{ 97, 0, 0x00 },
+		/* Size of the string file information, string table and string too small */
+		{ 256, 96, 4 },
+		{ 256, 136, 4 },
+		{ 256, 160, 4 },
+		/* Size of the variable file information and variable too small */
+		{ 256, 180, 4 },
+		{ 256, 212, 4 },
+		/* Size of the string file information exceeds the data size */
+		{ 256, 97, 0xff } };
+
+	libcerror_error_t *error                                            = NULL;
+	libwrc_version_information_resource_t *version_information_resource = NULL;
+	int damage_index                                                    = 0;
+	int result                                                          = 0;
+
+	for( damage_index = 0;
+	     damage_index < 11;
+	     damage_index++ )
+	{
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "data",
+		 memory_copy(
+		  data,
+		  wrc_test_version_information_resource_data2,
+		  256 ) );
+
+		data[ damages[ damage_index ].offset ] = damages[ damage_index ].byte_value;
+
+		result = libwrc_version_information_resource_initialize(
+		          &version_information_resource,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libwrc_version_information_resource_read(
+		          version_information_resource,
+		          data,
+		          damages[ damage_index ].data_size,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		result = libwrc_version_information_resource_free(
+		          &version_information_resource,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( version_information_resource != NULL )
+	{
+		libwrc_version_information_resource_free(
+		 &version_information_resource,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #if defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT )
 
 /* Tests the libwrc_internal_version_information_resource_read_* functions error cases
@@ -640,6 +861,11 @@ int wrc_test_version_information_resource_read_internal(
 {
 	uint8_t error_data[ 16 ] = { 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 	                             0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+	uint8_t binary_data[ 16 ] = { 0x10, 0x00, 0x04, 0x00, 0x00, 0x00, 0x61, 0x00,
+	                              0x00, 0x00, 0x00, 0x00, 0x01, 0x02, 0x03, 0x04 };
+
+	uint8_t padding_data[ 11 ] = { 0x0a, 0x00, 0x00, 0x00, 0x01, 0x00, 0x41, 0x00, 0x00, 0x00, 0x00 };
 
 	libcerror_error_t *error                                                            = NULL;
 	libwrc_internal_version_information_resource_t *internal_version_information_resource = (libwrc_internal_version_information_resource_t *) 0x12345678UL;
@@ -727,6 +953,48 @@ int wrc_test_version_information_resource_read_internal(
 	              internal_version_information_resource,
 	              error_data,
 	              4,
+	              0,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Data too small to hold a size
+	 */
+	read_count = libwrc_internal_version_information_resource_read_string_file_information(
+	              internal_version_information_resource,
+	              error_data,
+	              3,
+	              2,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Alignment padding exceeds the data size
+	 */
+	read_count = libwrc_internal_version_information_resource_read_string_file_information(
+	              internal_version_information_resource,
+	              padding_data,
+	              11,
 	              0,
 	              &error );
 
@@ -839,6 +1107,66 @@ int wrc_test_version_information_resource_read_internal(
 	libcerror_error_free(
 	 &error );
 
+	/* Data too small to hold a size
+	 */
+	read_count = libwrc_internal_version_information_resource_read_string_table(
+	              internal_version_information_resource,
+	              error_data,
+	              3,
+	              2,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Alignment padding exceeds the data size
+	 */
+	read_count = libwrc_internal_version_information_resource_read_string_table(
+	              internal_version_information_resource,
+	              padding_data,
+	              11,
+	              0,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* A string table with a binary value
+	 */
+	read_count = libwrc_internal_version_information_resource_read_string_table(
+	              internal_version_information_resource,
+	              binary_data,
+	              16,
+	              0,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 16 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	/* Test libwrc_internal_version_information_resource_read_string error cases
 	 */
 	read_count = libwrc_internal_version_information_resource_read_string(
@@ -936,6 +1264,27 @@ int wrc_test_version_information_resource_read_internal(
 	libcerror_error_free(
 	 &error );
 
+	/* Data too small to hold a size
+	 */
+	read_count = libwrc_internal_version_information_resource_read_string(
+	              internal_version_information_resource,
+	              error_data,
+	              3,
+	              2,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	/* Test libwrc_internal_version_information_resource_read_variable_file_information error cases
 	 */
 	read_count = libwrc_internal_version_information_resource_read_variable_file_information(
@@ -1018,6 +1367,48 @@ int wrc_test_version_information_resource_read_internal(
 	              internal_version_information_resource,
 	              error_data,
 	              4,
+	              0,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Data too small to hold a size
+	 */
+	read_count = libwrc_internal_version_information_resource_read_variable_file_information(
+	              internal_version_information_resource,
+	              error_data,
+	              3,
+	              2,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Alignment padding exceeds the data size
+	 */
+	read_count = libwrc_internal_version_information_resource_read_variable_file_information(
+	              internal_version_information_resource,
+	              padding_data,
+	              11,
 	              0,
 	              &error );
 
@@ -1130,6 +1521,27 @@ int wrc_test_version_information_resource_read_internal(
 	libcerror_error_free(
 	 &error );
 
+	/* Data too small to hold a size
+	 */
+	read_count = libwrc_internal_version_information_resource_read_variable(
+	              internal_version_information_resource,
+	              error_data,
+	              3,
+	              2,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	return( 1 );
 
 on_error:
@@ -1169,6 +1581,14 @@ int main(
 	WRC_TEST_RUN(
 	 "libwrc_version_information_resource_free",
 	 wrc_test_version_information_resource_free );
+
+	WRC_TEST_RUN(
+	 "libwrc_version_information_resource_read_padded_data",
+	 wrc_test_version_information_resource_read_padded_data );
+
+	WRC_TEST_RUN(
+	 "libwrc_version_information_resource_read_damaged_data",
+	 wrc_test_version_information_resource_read_damaged_data );
 
 	WRC_TEST_RUN(
 	 "libwrc_version_information_resource_read",

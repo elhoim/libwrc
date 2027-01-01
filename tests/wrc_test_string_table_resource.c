@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #endif
 
+#include "wrc_test_libcdata.h"
 #include "wrc_test_libcerror.h"
 #include "wrc_test_libwrc.h"
 #include "wrc_test_macros.h"
@@ -1207,6 +1208,432 @@ on_error:
 	return( 0 );
 }
 
+#if defined( HAVE_WRC_TEST_MEMORY )
+
+/* Tests the libwrc_string_table_resource_read function with a memory function failing at every possible call
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_string_table_resource_read_memory_failures(
+     int *attempts_before_fail )
+{
+	libcerror_error_t *error                              = NULL;
+	libwrc_string_table_resource_t *string_table_resource = NULL;
+	int result                                            = 0;
+	int test_number                                       = 0;
+
+	for( test_number = 0;
+	     test_number < 1000;
+	     test_number++ )
+	{
+		result = libwrc_string_table_resource_initialize(
+		          &string_table_resource,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		*attempts_before_fail = test_number;
+
+		result = libwrc_string_table_resource_read(
+		          string_table_resource,
+		          wrc_test_string_table_resource_data1,
+		          50,
+		          LIBWRC_CODEPAGE_WINDOWS_1252,
+		          &error );
+
+		if( *attempts_before_fail != -1 )
+		{
+			/* All calls of the memory function were successful
+			 */
+			*attempts_before_fail = -1;
+
+			break;
+		}
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		result = libwrc_string_table_resource_free(
+		          &string_table_resource,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	WRC_TEST_ASSERT_LESS_THAN_INT(
+	 "test_number",
+	 test_number,
+	 1000 );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libwrc_string_table_resource_free(
+	          &string_table_resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	*attempts_before_fail = -1;
+
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( string_table_resource != NULL )
+	{
+		libwrc_string_table_resource_free(
+		 &string_table_resource,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( HAVE_WRC_TEST_MEMORY ) */
+
+/* Tests the libwrc_string_table_resource_read function with a string that exceeds the data size
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_string_table_resource_read_damaged_data(
+     void )
+{
+	/* A string of 2 characters of which only the first is available
+	 */
+	uint8_t data[ 4 ] = { 0x02, 0x00, 0x61, 0x00 };
+
+	libcerror_error_t *error                              = NULL;
+	libwrc_string_table_resource_t *string_table_resource = NULL;
+	int result                                            = 0;
+
+	/* Initialize test
+	 */
+	result = libwrc_string_table_resource_initialize(
+	          &string_table_resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error cases
+	 */
+	result = libwrc_string_table_resource_read(
+	          string_table_resource,
+	          data,
+	          4,
+	          LIBWRC_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libwrc_string_table_resource_free(
+	          &string_table_resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( string_table_resource != NULL )
+	{
+		libwrc_string_table_resource_free(
+		 &string_table_resource,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#if defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT )
+
+/* Tests the libwrc_string_table_resource functions with a missing entries array or entry
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_string_table_resource_missing_entries(
+     void )
+{
+	libcerror_error_t *error                                   = NULL;
+	libcdata_array_t *entries_array                            = NULL;
+	libwrc_string_table_resource_t *string_table_resource      = NULL;
+	libwrc_internal_string_table_resource_t *internal_resource = NULL;
+	uint32_t identifier                                        = 0;
+	int entry_index                                            = 0;
+	int item_index                                             = 0;
+	int result                                                 = 0;
+
+	/* Initialize test
+	 */
+	result = libwrc_string_table_resource_initialize(
+	          &string_table_resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	internal_resource = (libwrc_internal_string_table_resource_t *) string_table_resource;
+
+	/* Missing entries array
+	 */
+	entries_array                    = internal_resource->entries_array;
+	internal_resource->entries_array = NULL;
+
+	result = libwrc_string_table_resource_get_index_by_identifier(
+	          string_table_resource,
+	          1,
+	          &item_index,
+	          &error );
+
+	internal_resource->entries_array = entries_array;
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Missing entry
+	 */
+	result = libcdata_array_append_entry(
+	          internal_resource->entries_array,
+	          &entry_index,
+	          NULL,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libwrc_string_table_resource_get_identifier(
+	          string_table_resource,
+	          0,
+	          &identifier,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_string_table_resource_get_index_by_identifier(
+	          string_table_resource,
+	          1,
+	          &item_index,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_string_table_resource_free(
+	          &string_table_resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( string_table_resource != NULL )
+	{
+		libwrc_string_table_resource_free(
+		 &string_table_resource,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT ) */
+
+#if defined( HAVE_WRC_TEST_MEMORY )
+
+/* Tests the libwrc_string_table_resource_read function when the entries array cannot be resized
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_string_table_resource_read_resize_failure(
+     void )
+{
+	uint8_t data[ 64 ];
+
+	libcerror_error_t *error                              = NULL;
+	libwrc_string_table_resource_t *string_table_resource = NULL;
+	int result                                            = 0;
+	int string_index                                      = 0;
+
+	/* Initialize test
+	 * A string table with 16 strings of 1 character
+	 */
+	for( string_index = 0;
+	     string_index < 16;
+	     string_index++ )
+	{
+		data[ ( string_index * 4 ) + 0 ] = 1;
+		data[ ( string_index * 4 ) + 1 ] = 0;
+		data[ ( string_index * 4 ) + 2 ] = (uint8_t) ( 'a' + string_index );
+		data[ ( string_index * 4 ) + 3 ] = 0;
+	}
+	result = libwrc_string_table_resource_initialize(
+	          &string_table_resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libwrc_string_table_resource_read(
+	          string_table_resource,
+	          data,
+	          64,
+	          LIBWRC_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* The 17th string requires the entries array to be resized
+	 */
+	wrc_test_realloc_attempts_before_fail = 0;
+
+	result = libwrc_string_table_resource_read(
+	          string_table_resource,
+	          data,
+	          64,
+	          LIBWRC_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	if( wrc_test_realloc_attempts_before_fail != -1 )
+	{
+		wrc_test_realloc_attempts_before_fail = -1;
+	}
+	else
+	{
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	result = libwrc_string_table_resource_free(
+	          &string_table_resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	wrc_test_realloc_attempts_before_fail = -1;
+
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( string_table_resource != NULL )
+	{
+		libwrc_string_table_resource_free(
+		 &string_table_resource,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( HAVE_WRC_TEST_MEMORY ) */
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -1237,6 +1664,45 @@ int main(
 	WRC_TEST_RUN(
 	 "libwrc_string_table_resource_read",
 	 wrc_test_string_table_resource_read );
+
+	WRC_TEST_RUN(
+	 "libwrc_string_table_resource_read_damaged_data",
+	 wrc_test_string_table_resource_read_damaged_data );
+
+#if defined( HAVE_WRC_TEST_MEMORY )
+
+	WRC_TEST_RUN_WITH_ARGS(
+	 "libwrc_string_table_resource_read with malloc failing",
+	 wrc_test_string_table_resource_read_memory_failures,
+	 &wrc_test_malloc_attempts_before_fail );
+
+#if defined( OPTIMIZATION_DISABLED )
+
+	WRC_TEST_RUN_WITH_ARGS(
+	 "libwrc_string_table_resource_read with memcpy failing",
+	 wrc_test_string_table_resource_read_memory_failures,
+	 &wrc_test_memcpy_attempts_before_fail );
+
+	WRC_TEST_RUN_WITH_ARGS(
+	 "libwrc_string_table_resource_read with memset failing",
+	 wrc_test_string_table_resource_read_memory_failures,
+	 &wrc_test_memset_attempts_before_fail );
+
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+
+	WRC_TEST_RUN(
+	 "libwrc_string_table_resource_read_resize_failure",
+	 wrc_test_string_table_resource_read_resize_failure );
+
+#endif /* defined( HAVE_WRC_TEST_MEMORY ) */
+
+#if defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT )
+
+	WRC_TEST_RUN(
+	 "libwrc_string_table_resource_missing_entries",
+	 wrc_test_string_table_resource_missing_entries );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT ) */
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 

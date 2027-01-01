@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <narrow_string.h>
 #include <system_string.h>
 #include <types.h>
@@ -33,6 +34,7 @@
 #include "wrc_test_functions.h"
 #include "wrc_test_getopt.h"
 #include "wrc_test_libbfio.h"
+#include "wrc_test_libcdata.h"
 #include "wrc_test_libcerror.h"
 #include "wrc_test_libwrc.h"
 #include "wrc_test_macros.h"
@@ -40,6 +42,7 @@
 #include "wrc_test_unused.h"
 
 #include "../libwrc/libwrc_definitions.h"
+#include "../libwrc/libwrc_resource_node_entry.h"
 #include "../libwrc/libwrc_resource_node_tree.h"
 #include "../libwrc/libwrc_stream.h"
 
@@ -84,6 +87,14 @@ uint8_t wrc_test_stream_data1[ 322 ] = {
 	0x45, 0x00, 0x56, 0x00, 0x54, 0x00, 0x5f, 0x00, 0x54, 0x00, 0x45, 0x00, 0x4d, 0x00, 0x50, 0x00,
 	0x4c, 0x00, 0x41, 0x00, 0x54, 0x00, 0x45, 0x00, 0x04, 0x00, 0x74, 0x00, 0x65, 0x00, 0x73, 0x00,
 	0x74, 0x00 };
+
+uint8_t wrc_test_stream_data2[ 88 ] = {
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00,
+	0x03, 0x00, 0x00, 0x00, 0x18, 0x00, 0x00, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0x00, 0x30, 0x00, 0x00, 0x80,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00,
+	0x09, 0x04, 0x00, 0x00, 0x48, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
 
 uint8_t wrc_test_stream_error_data1[ 48 ] = {
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00,
@@ -3453,6 +3464,1404 @@ on_error:
 	return( 0 );
 }
 
+/* Opens a stream on data in a memory range
+ * Returns 1 if successful, 0 if the stream could not be opened or -1 on error
+ */
+int wrc_test_stream_open_memory_data(
+     libwrc_stream_t **stream,
+     libbfio_handle_t **file_io_handle,
+     uint8_t *data,
+     size_t data_size,
+     uint32_t virtual_address )
+{
+	if( ( libbfio_memory_range_initialize(
+	       file_io_handle,
+	       NULL ) != 1 )
+	 || ( libbfio_memory_range_set(
+	       *file_io_handle,
+	       data,
+	       data_size,
+	       NULL ) != 1 )
+	 || ( libwrc_stream_initialize(
+	       stream,
+	       NULL ) != 1 )
+	 || ( libwrc_stream_set_virtual_address(
+	       *stream,
+	       virtual_address,
+	       NULL ) != 1 ) )
+	{
+		return( -1 );
+	}
+	if( libwrc_stream_open_file_io_handle(
+	     *stream,
+	     *file_io_handle,
+	     LIBWRC_OPEN_READ,
+	     NULL ) != 1 )
+	{
+		return( 0 );
+	}
+	return( 1 );
+}
+
+/* Frees a stream and its file IO handle
+ */
+void wrc_test_stream_free_memory_data(
+      libwrc_stream_t **stream,
+      libbfio_handle_t **file_io_handle )
+{
+	if( *stream != NULL )
+	{
+		libwrc_stream_free(
+		 stream,
+		 NULL );
+	}
+	if( *file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 file_io_handle,
+		 NULL );
+	}
+}
+
+/* Tests opening a stream with a damaged resource node tree
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_stream_open_damaged_data(
+     void )
+{
+	uint8_t data[ 88 ];
+
+	/* Every entry sets the byte at offset to byte_value and uses data_size bytes
+	 */
+	struct
+	{
+		size_t data_size;
+		size_t offset;
+		uint8_t byte_value;
+	}
+	damages[ 6 ] = {
+		/* Number of node entries exceeds the data size */
+		{ 16, 0, 0x00 },
+		/* Sub node offset before the node entries and out of bounds */
+		{ 88, 20, 0x00 },
+		{ 88, 20, 0xff },
+		/* Truncated data descriptor */
+		{ 88, 68, 84 },
+		/* Data descriptor size exceeds the stream size */
+		{ 88, 76, 0xff },
+		/* Named entry with an empty name */
+		{ 88, 19, 0x80 } };
+
+	libbfio_handle_t *file_io_handle = NULL;
+	libwrc_stream_t *stream          = NULL;
+	int damage_index                 = 0;
+	int number_of_resources          = 0;
+	int result                       = 0;
+
+	/* Test regular cases
+	 */
+	result = wrc_test_stream_open_memory_data(
+	          &stream,
+	          &file_io_handle,
+	          wrc_test_stream_data2,
+	          88,
+	          0 );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libwrc_stream_get_number_of_resources(
+	          stream,
+	          &number_of_resources,
+	          NULL );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "number_of_resources",
+	 number_of_resources,
+	 1 );
+
+	wrc_test_stream_free_memory_data(
+	 &stream,
+	 &file_io_handle );
+
+	/* Test error cases
+	 */
+	for( damage_index = 0;
+	     damage_index < 6;
+	     damage_index++ )
+	{
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "data",
+		 memory_copy(
+		  data,
+		  wrc_test_stream_data2,
+		  88 ) );
+
+		data[ damages[ damage_index ].offset ] = damages[ damage_index ].byte_value;
+
+		result = wrc_test_stream_open_memory_data(
+		          &stream,
+		          &file_io_handle,
+		          data,
+		          damages[ damage_index ].data_size,
+		          0 );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		wrc_test_stream_free_memory_data(
+		 &stream,
+		 &file_io_handle );
+	}
+	return( 1 );
+
+on_error:
+	wrc_test_stream_free_memory_data(
+	 &stream,
+	 &file_io_handle );
+
+	return( 0 );
+}
+
+#if defined( HAVE_WRC_TEST_MEMORY )
+
+/* Tests opening a stream with a memory function failing at every possible call
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_stream_open_memory_failures(
+     void )
+{
+	int *attempts_before_fail[ 3 ] = {
+		&wrc_test_malloc_attempts_before_fail,
+		&wrc_test_memcpy_attempts_before_fail,
+		&wrc_test_memset_attempts_before_fail };
+
+	libbfio_handle_t *file_io_handle = NULL;
+	libwrc_stream_t *stream          = NULL;
+	int function_index               = 0;
+	int result                       = 0;
+	int test_number                  = 0;
+
+#if defined( OPTIMIZATION_DISABLED )
+	int number_of_functions          = 3;
+#else
+	int number_of_functions          = 1;
+#endif
+
+	for( function_index = 0;
+	     function_index < number_of_functions;
+	     function_index++ )
+	{
+		for( test_number = 0;
+		     test_number < 1000;
+		     test_number++ )
+		{
+			result = libbfio_memory_range_initialize(
+			          &file_io_handle,
+			          NULL );
+
+			WRC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			result = libbfio_memory_range_set(
+			          file_io_handle,
+			          wrc_test_stream_data1,
+			          322,
+			          NULL );
+
+			WRC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			result = libwrc_stream_initialize(
+			          &stream,
+			          NULL );
+
+			WRC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			result = libwrc_stream_set_virtual_address(
+			          stream,
+			          0x1000,
+			          NULL );
+
+			WRC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			*( attempts_before_fail[ function_index ] ) = test_number;
+
+			result = libwrc_stream_open_file_io_handle(
+			          stream,
+			          file_io_handle,
+			          LIBWRC_OPEN_READ,
+			          NULL );
+
+			if( *( attempts_before_fail[ function_index ] ) != -1 )
+			{
+				*( attempts_before_fail[ function_index ] ) = -1;
+
+				WRC_TEST_ASSERT_EQUAL_INT(
+				 "result",
+				 result,
+				 1 );
+
+				wrc_test_stream_free_memory_data(
+				 &stream,
+				 &file_io_handle );
+
+				break;
+			}
+			WRC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			wrc_test_stream_free_memory_data(
+			 &stream,
+			 &file_io_handle );
+		}
+		WRC_TEST_ASSERT_LESS_THAN_INT(
+		 "test_number",
+		 test_number,
+		 1000 );
+	}
+	/* Test libwrc_stream_open with a memory function failing
+	 */
+	for( test_number = 0;
+	     test_number < 100;
+	     test_number++ )
+	{
+		result = libwrc_stream_initialize(
+		          &stream,
+		          NULL );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		wrc_test_malloc_attempts_before_fail = test_number;
+
+		result = libwrc_stream_open(
+		          stream,
+		          "wrc_test_stream_missing_file",
+		          LIBWRC_OPEN_READ,
+		          NULL );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		wrc_test_stream_free_memory_data(
+		 &stream,
+		 &file_io_handle );
+
+		if( wrc_test_malloc_attempts_before_fail != -1 )
+		{
+			wrc_test_malloc_attempts_before_fail = -1;
+
+			break;
+		}
+	}
+	WRC_TEST_ASSERT_LESS_THAN_INT(
+	 "test_number",
+	 test_number,
+	 100 );
+
+	return( 1 );
+
+on_error:
+	wrc_test_malloc_attempts_before_fail = -1;
+	wrc_test_memcpy_attempts_before_fail = -1;
+	wrc_test_memset_attempts_before_fail = -1;
+
+	wrc_test_stream_free_memory_data(
+	 &stream,
+	 &file_io_handle );
+
+	return( 0 );
+}
+
+#endif /* defined( HAVE_WRC_TEST_MEMORY ) */
+
+/* Tests the libwrc_stream_open functions with invalid arguments and closing an incomplete stream
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_stream_open_close_failures(
+     void )
+{
+	libbfio_handle_t *file_io_handle  = NULL;
+	libcerror_error_t *error          = NULL;
+	libwrc_io_handle_t *io_handle     = NULL;
+	libwrc_stream_t *stream           = NULL;
+	int result                        = 0;
+
+	/* Initialize test
+	 */
+	result = libbfio_memory_range_initialize(
+	          &file_io_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_memory_range_set(
+	          file_io_handle,
+	          wrc_test_stream_data2,
+	          88,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libwrc_stream_initialize(
+	          &stream,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error cases
+	 */
+	result = libwrc_stream_open(
+	          stream,
+	          "wrc_test_stream_missing_file",
+	          0,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_stream_open(
+	          stream,
+	          "wrc_test_stream_missing_file",
+	          LIBWRC_ACCESS_FLAG_WRITE,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_stream_open_file_io_handle(
+	          stream,
+	          NULL,
+	          LIBWRC_OPEN_READ,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_stream_open_file_io_handle(
+	          stream,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_stream_open_file_io_handle(
+	          stream,
+	          file_io_handle,
+	          LIBWRC_ACCESS_FLAG_WRITE,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* A pending abort is cleared when the stream is opened
+	 */
+	result = libwrc_stream_signal_abort(
+	          stream,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libwrc_stream_open_file_io_handle(
+	          stream,
+	          file_io_handle,
+	          LIBWRC_OPEN_READ,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "abort",
+	 ( (libwrc_internal_stream_t *) stream )->io_handle->abort,
+	 0 );
+
+	/* Closing a stream without an IO handle
+	 */
+	io_handle                                          = ( (libwrc_internal_stream_t *) stream )->io_handle;
+	( (libwrc_internal_stream_t *) stream )->io_handle = NULL;
+
+	result = libwrc_stream_close(
+	          stream,
+	          &error );
+
+	( (libwrc_internal_stream_t *) stream )->io_handle = io_handle;
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_stream_free(
+	          &stream,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_handle_free(
+	          &file_io_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( stream != NULL )
+	{
+		libwrc_stream_free(
+		 &stream,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Frees an IO handle but returns an error
+ * Returns -1
+ */
+int wrc_test_stream_failing_io_free(
+     intptr_t **io_handle,
+     libcerror_error_t **error WRC_TEST_ATTRIBUTE_UNUSED )
+{
+	WRC_TEST_UNREFERENCED_PARAMETER( error )
+
+	*io_handle = NULL;
+
+	return( -1 );
+}
+
+/* Fails to open an IO handle
+ * Returns -1
+ */
+int wrc_test_stream_failing_io_open(
+     intptr_t *io_handle WRC_TEST_ATTRIBUTE_UNUSED,
+     int access_flags WRC_TEST_ATTRIBUTE_UNUSED,
+     libcerror_error_t **error WRC_TEST_ATTRIBUTE_UNUSED )
+{
+	WRC_TEST_UNREFERENCED_PARAMETER( io_handle )
+	WRC_TEST_UNREFERENCED_PARAMETER( access_flags )
+	WRC_TEST_UNREFERENCED_PARAMETER( error )
+
+	return( -1 );
+}
+
+/* Fails to close an IO handle
+ * Returns -1
+ */
+int wrc_test_stream_failing_io_close(
+     intptr_t *io_handle WRC_TEST_ATTRIBUTE_UNUSED,
+     libcerror_error_t **error WRC_TEST_ATTRIBUTE_UNUSED )
+{
+	WRC_TEST_UNREFERENCED_PARAMETER( io_handle )
+	WRC_TEST_UNREFERENCED_PARAMETER( error )
+
+	return( -1 );
+}
+
+/* Determines if an IO handle is open
+ * The IO handle is an int that contains the value to return
+ */
+int wrc_test_stream_failing_io_is_open(
+     intptr_t *io_handle,
+     libcerror_error_t **error WRC_TEST_ATTRIBUTE_UNUSED )
+{
+	WRC_TEST_UNREFERENCED_PARAMETER( error )
+
+	return( *( (int *) io_handle ) );
+}
+
+/* Tests the libwrc_stream functions with a file IO handle that fails
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_stream_failing_file_io_handle(
+     void )
+{
+	libbfio_handle_t *file_io_handle          = NULL;
+	libcerror_error_t *error                  = NULL;
+	libwrc_internal_stream_t *internal_stream = NULL;
+	libwrc_stream_t *stream                   = NULL;
+	int is_open                               = -1;
+	int result                                = 0;
+
+	/* Initialize test
+	 */
+	result = libbfio_handle_initialize(
+	          &file_io_handle,
+	          (intptr_t *) &is_open,
+	          &wrc_test_stream_failing_io_free,
+	          NULL,
+	          &wrc_test_stream_failing_io_open,
+	          &wrc_test_stream_failing_io_close,
+	          NULL,
+	          NULL,
+	          NULL,
+	          NULL,
+	          &wrc_test_stream_failing_io_is_open,
+	          NULL,
+	          LIBBFIO_FLAG_IO_HANDLE_MANAGED,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libwrc_stream_initialize(
+	          &stream,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* The file IO handle fails to determine if it is open
+	 */
+	result = libwrc_stream_open_file_io_handle(
+	          stream,
+	          file_io_handle,
+	          LIBWRC_OPEN_READ,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* The file IO handle fails to open
+	 */
+	is_open = 0;
+
+	result = libwrc_stream_open_file_io_handle(
+	          stream,
+	          file_io_handle,
+	          LIBWRC_OPEN_READ,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* The file IO handle fails to free
+	 */
+	internal_stream = (libwrc_internal_stream_t *) stream;
+
+	internal_stream->file_io_handle                    = file_io_handle;
+	internal_stream->file_io_handle_created_in_library = 1;
+	file_io_handle                                     = NULL;
+
+	result = libwrc_stream_close(
+	          stream,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* The file IO handle fails to close when the stream is freed
+	 */
+	result = libbfio_handle_initialize(
+	          &file_io_handle,
+	          (intptr_t *) &is_open,
+	          NULL,
+	          NULL,
+	          NULL,
+	          &wrc_test_stream_failing_io_close,
+	          NULL,
+	          NULL,
+	          NULL,
+	          NULL,
+	          NULL,
+	          NULL,
+	          LIBBFIO_FLAG_IO_HANDLE_NON_MANAGED,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	internal_stream->file_io_handle                   = file_io_handle;
+	internal_stream->file_io_handle_opened_in_library = 1;
+
+	result = libwrc_stream_free(
+	          &stream,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libbfio_handle_free(
+	          &file_io_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( stream != NULL )
+	{
+		libwrc_stream_free(
+		 &stream,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libwrc_stream functions with an incomplete or damaged stream
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_stream_damaged_state(
+     void )
+{
+#if defined( HAVE_WRC_TEST_MEMORY )
+	uint16_t utf16_mui_name[ 4 ] = { 'M', 'U', 'I', 0 };
+#endif
+	uint16_t utf16_name[ 5 ]     = { 't', 'e', 's', 't', 0 };
+
+	libbfio_handle_t *file_io_handle                  = NULL;
+	libcdata_tree_node_t *root_node                   = NULL;
+	libcdata_tree_node_t *sub_node                    = NULL;
+	libcerror_error_t *error                          = NULL;
+	libwrc_internal_stream_t *internal_stream         = NULL;
+	libwrc_io_handle_t *io_handle                     = NULL;
+	libwrc_resource_node_entry_t *detached_entry      = NULL;
+	libwrc_resource_node_entry_t *resource_node_entry = NULL;
+	libwrc_resource_t *resource                       = NULL;
+	libwrc_stream_t *stream                           = NULL;
+	size_t name_string_size                           = 0;
+	int codepage                                      = 0;
+	int number_of_sub_nodes                           = 0;
+	int result                                        = 0;
+	int sub_node_index                                = 0;
+
+	/* Initialize test
+	 */
+	result = wrc_test_stream_open_memory_data(
+	          &stream,
+	          &file_io_handle,
+	          wrc_test_stream_data1,
+	          322,
+	          0x1000 );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	internal_stream = (libwrc_internal_stream_t *) stream;
+
+	/* Missing IO handle
+	 */
+	io_handle                  = internal_stream->io_handle;
+	internal_stream->io_handle = NULL;
+
+	result = libwrc_stream_signal_abort(
+	          stream,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_stream_get_ascii_codepage(
+	          stream,
+	          &codepage,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_stream_set_ascii_codepage(
+	          stream,
+	          LIBWRC_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_internal_stream_open_read(
+	          internal_stream,
+	          file_io_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	internal_stream->io_handle = io_handle;
+	io_handle                  = NULL;
+
+	/* Missing resources root node
+	 */
+	root_node                            = internal_stream->resources_root_node;
+	internal_stream->resources_root_node = NULL;
+
+	result = libwrc_stream_get_resource_by_identifier(
+	          stream,
+	          1,
+	          &resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libwrc_stream_get_resource_by_type(
+	          stream,
+	          1,
+	          &resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_stream_get_resource_by_utf8_name(
+	          stream,
+	          (uint8_t *) "test",
+	          4,
+	          &resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_stream_get_resource_by_utf16_name(
+	          stream,
+	          utf16_name,
+	          4,
+	          &resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	internal_stream->resources_root_node = root_node;
+	root_node                            = NULL;
+
+	/* Sub nodes without a resource node entry
+	 */
+	result = libcdata_tree_node_get_sub_node_by_index(
+	          internal_stream->resources_root_node,
+	          0,
+	          &sub_node,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libcdata_tree_node_get_value(
+	          sub_node,
+	          (intptr_t **) &resource_node_entry,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libcdata_tree_node_set_value(
+	          sub_node,
+	          NULL,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	detached_entry = resource_node_entry;
+
+	result = libwrc_stream_get_resource_by_identifier(
+	          stream,
+	          1,
+	          &resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_stream_get_resource_by_type(
+	          stream,
+	          1,
+	          &resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_stream_get_resource_by_utf8_name(
+	          stream,
+	          (uint8_t *) "test",
+	          4,
+	          &resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_stream_get_resource_by_utf16_name(
+	          stream,
+	          utf16_name,
+	          4,
+	          &resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libcdata_tree_node_set_value(
+	          sub_node,
+	          (intptr_t *) resource_node_entry,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	detached_entry = NULL;
+
+	/* Names with an odd number of bytes
+	 */
+	result = libcdata_tree_node_get_number_of_sub_nodes(
+	          internal_stream->resources_root_node,
+	          &number_of_sub_nodes,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	for( sub_node_index = 0;
+	     sub_node_index < number_of_sub_nodes;
+	     sub_node_index++ )
+	{
+		result = libcdata_tree_node_get_sub_node_by_index(
+		          internal_stream->resources_root_node,
+		          sub_node_index,
+		          &sub_node,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libcdata_tree_node_get_value(
+		          sub_node,
+		          (intptr_t **) &resource_node_entry,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		if( resource_node_entry->name_string != NULL )
+		{
+			name_string_size                      = resource_node_entry->name_string_size;
+			resource_node_entry->name_string_size = 1;
+
+			break;
+		}
+	}
+	WRC_TEST_ASSERT_LESS_THAN_INT(
+	 "sub_node_index",
+	 sub_node_index,
+	 number_of_sub_nodes );
+
+	result = libwrc_stream_get_resource_by_utf8_name(
+	          stream,
+	          (uint8_t *) "test",
+	          4,
+	          &resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_stream_get_resource_by_utf16_name(
+	          stream,
+	          utf16_name,
+	          4,
+	          &resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	resource_node_entry->name_string_size = name_string_size;
+
+#if defined( HAVE_WRC_TEST_MEMORY )
+
+	/* The resource cannot be created
+	 */
+	wrc_test_malloc_attempts_before_fail = 0;
+
+	result = libwrc_stream_get_resource_by_identifier(
+	          stream,
+	          1,
+	          &resource,
+	          &error );
+
+	if( wrc_test_malloc_attempts_before_fail != -1 )
+	{
+		wrc_test_malloc_attempts_before_fail = -1;
+
+		libwrc_resource_free(
+		 &resource,
+		 NULL );
+	}
+	else
+	{
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		WRC_TEST_ASSERT_IS_NULL(
+		 "resource",
+		 resource );
+	}
+	wrc_test_malloc_attempts_before_fail = 0;
+
+	result = libwrc_stream_get_resource_by_type(
+	          stream,
+	          1,
+	          &resource,
+	          &error );
+
+	if( wrc_test_malloc_attempts_before_fail != -1 )
+	{
+		wrc_test_malloc_attempts_before_fail = -1;
+
+		libwrc_resource_free(
+		 &resource,
+		 NULL );
+	}
+	else
+	{
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		WRC_TEST_ASSERT_IS_NULL(
+		 "resource",
+		 resource );
+	}
+	wrc_test_malloc_attempts_before_fail = 0;
+
+	result = libwrc_stream_get_resource_by_utf8_name(
+	          stream,
+	          (uint8_t *) "MUI",
+	          3,
+	          &resource,
+	          &error );
+
+	if( wrc_test_malloc_attempts_before_fail != -1 )
+	{
+		wrc_test_malloc_attempts_before_fail = -1;
+
+		libwrc_resource_free(
+		 &resource,
+		 NULL );
+	}
+	else
+	{
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		WRC_TEST_ASSERT_IS_NULL(
+		 "resource",
+		 resource );
+	}
+	wrc_test_malloc_attempts_before_fail = 0;
+
+	result = libwrc_stream_get_resource_by_utf16_name(
+	          stream,
+	          utf16_mui_name,
+	          3,
+	          &resource,
+	          &error );
+
+	if( wrc_test_malloc_attempts_before_fail != -1 )
+	{
+		wrc_test_malloc_attempts_before_fail = -1;
+
+		libwrc_resource_free(
+		 &resource,
+		 NULL );
+	}
+	else
+	{
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		WRC_TEST_ASSERT_IS_NULL(
+		 "resource",
+		 resource );
+	}
+#endif /* defined( HAVE_WRC_TEST_MEMORY ) */
+
+	wrc_test_stream_free_memory_data(
+	 &stream,
+	 &file_io_handle );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	/* Restore what was detached from the stream so that it is freed
+	 */
+	if( io_handle != NULL )
+	{
+		internal_stream->io_handle = io_handle;
+	}
+	if( root_node != NULL )
+	{
+		internal_stream->resources_root_node = root_node;
+	}
+	if( detached_entry != NULL )
+	{
+		libcdata_tree_node_set_value(
+		 sub_node,
+		 (intptr_t *) detached_entry,
+		 NULL );
+	}
+	wrc_test_stream_free_memory_data(
+	 &stream,
+	 &file_io_handle );
+
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT ) */
 
 /* The main program
@@ -3532,6 +4941,34 @@ int main(
 	 stderr,
 	 NULL );
 #endif
+
+#if defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT )
+
+	WRC_TEST_RUN(
+	 "libwrc_stream_open_damaged_data",
+	 wrc_test_stream_open_damaged_data );
+
+	WRC_TEST_RUN(
+	 "libwrc_stream_failing_file_io_handle",
+	 wrc_test_stream_failing_file_io_handle );
+
+	WRC_TEST_RUN(
+	 "libwrc_stream_open_close_failures",
+	 wrc_test_stream_open_close_failures );
+
+	WRC_TEST_RUN(
+	 "libwrc_stream_damaged_state",
+	 wrc_test_stream_damaged_state );
+
+#if defined( HAVE_WRC_TEST_MEMORY )
+
+	WRC_TEST_RUN(
+	 "libwrc_stream_open_memory_failures",
+	 wrc_test_stream_open_memory_failures );
+
+#endif /* defined( HAVE_WRC_TEST_MEMORY ) */
+
+#endif /* defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT ) */
 
 	WRC_TEST_RUN(
 	 "libwrc_stream_initialize",

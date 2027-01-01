@@ -46,6 +46,12 @@ static const wrctools_option_t wrc_test_tools_getopt_options[] =
 	{ 'v', NULL, NULL }
 };
 
+static const wrctools_option_t wrc_test_tools_getopt_long_arguments[] =
+{
+	{ 0, "very_long_source_argument_name_number_one", "First source" },
+	{ 0, "very_long_source_argument_name_number_two", "Second source" }
+};
+
 static const wrctools_option_t wrc_test_tools_getopt_long_options[] =
 {
 	{ 'a', "very_long_option_argument_name_one", "First long option" },
@@ -562,6 +568,111 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the wrctools_getopt_usage_fprint function with long arguments
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_tools_getopt_usage_fprint_long_arguments(
+     void )
+{
+	char buffer[ 512 ];
+
+	FILE *file_stream   = NULL;
+	char *search_result = NULL;
+	size_t read_count   = 0;
+	int result          = 0;
+
+	file_stream = file_stream_open(
+	               "wrc_test_tools_getopt_arguments.log",
+	               FILE_STREAM_OPEN_WRITE );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "file_stream",
+	 file_stream );
+
+	wrctools_getopt_usage_fprint(
+	 file_stream,
+	 "wrctest",
+	 NULL,
+	 wrc_test_tools_getopt_long_arguments,
+	 2 );
+
+	result = file_stream_close(
+	          file_stream );
+
+	file_stream = NULL;
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	file_stream = file_stream_open(
+	               "wrc_test_tools_getopt_arguments.log",
+	               FILE_STREAM_OPEN_READ );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "file_stream",
+	 file_stream );
+
+	read_count = file_stream_read(
+	              file_stream,
+	              buffer,
+	              sizeof( buffer ) - 1 );
+
+	WRC_TEST_ASSERT_GREATER_THAN_INT(
+	 "read_count",
+	 (int) read_count,
+	 0 );
+
+	buffer[ read_count ] = 0;
+
+	/* Both arguments are printed in full
+	 */
+	search_result = narrow_string_search_string(
+	                 buffer,
+	                 " very_long_source_argument_name_number_one",
+	                 42 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "search_result",
+	 search_result );
+
+	search_result = narrow_string_search_string(
+	                 buffer,
+	                 " very_long_source_argument_name_number_two",
+	                 42 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "search_result",
+	 search_result );
+
+	result = file_stream_close(
+	          file_stream );
+
+	file_stream = NULL;
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	remove(
+	 "wrc_test_tools_getopt_arguments.log" );
+
+	return( 1 );
+
+on_error:
+	if( file_stream != NULL )
+	{
+		file_stream_close(
+		 file_stream );
+	}
+	remove(
+	 "wrc_test_tools_getopt_arguments.log" );
+
+	return( 0 );
+}
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -588,6 +699,10 @@ int main(
 	WRC_TEST_RUN(
 	 "wrctools_getopt_usage_fprint",
 	 wrc_test_tools_getopt_usage_fprint );
+
+	WRC_TEST_RUN(
+	 "wrctools_getopt_usage_fprint_long_arguments",
+	 wrc_test_tools_getopt_usage_fprint_long_arguments );
 
 	return( EXIT_SUCCESS );
 

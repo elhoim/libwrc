@@ -838,6 +838,216 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libwrc_manifest_resource_read function with invalid arguments on a resource that has not been read
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_manifest_resource_read_invalid_arguments(
+     void )
+{
+	libcerror_error_t *error                      = NULL;
+	libwrc_manifest_resource_t *manifest_resource = NULL;
+	int result                                    = 0;
+
+	/* Initialize test
+	 */
+	result = libwrc_manifest_resource_initialize(
+	          &manifest_resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error cases
+	 */
+	result = libwrc_manifest_resource_read(
+	          manifest_resource,
+	          NULL,
+	          381,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_manifest_resource_read(
+	          manifest_resource,
+	          wrc_test_manifest_resource_data1,
+	          0,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_manifest_resource_read(
+	          manifest_resource,
+	          wrc_test_manifest_resource_data1,
+	          (size_t) SSIZE_MAX + 1,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_manifest_resource_free(
+	          &manifest_resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( manifest_resource != NULL )
+	{
+		libwrc_manifest_resource_free(
+		 &manifest_resource,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#if defined( HAVE_WRC_TEST_MEMORY )
+
+/* Tests the libwrc_manifest_resource_read function with a memory function failing at every possible call
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_manifest_resource_read_memory_failures(
+     int *attempts_before_fail )
+{
+	libcerror_error_t *error                      = NULL;
+	libwrc_manifest_resource_t *manifest_resource = NULL;
+	int result                                    = 0;
+	int test_number                               = 0;
+
+	for( test_number = 0;
+	     test_number < 1000;
+	     test_number++ )
+	{
+		result = libwrc_manifest_resource_initialize(
+		          &manifest_resource,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		*attempts_before_fail = test_number;
+
+		result = libwrc_manifest_resource_read(
+		          manifest_resource,
+		          wrc_test_manifest_resource_data1,
+		          381,
+		          &error );
+
+		if( *attempts_before_fail != -1 )
+		{
+			/* All calls of the memory function were successful
+			 */
+			*attempts_before_fail = -1;
+
+			break;
+		}
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		result = libwrc_manifest_resource_free(
+		          &manifest_resource,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	WRC_TEST_ASSERT_LESS_THAN_INT(
+	 "test_number",
+	 test_number,
+	 1000 );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libwrc_manifest_resource_free(
+	          &manifest_resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	*attempts_before_fail = -1;
+
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( manifest_resource != NULL )
+	{
+		libwrc_manifest_resource_free(
+		 &manifest_resource,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( HAVE_WRC_TEST_MEMORY ) */
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -868,6 +1078,28 @@ int main(
 	WRC_TEST_RUN(
 	 "libwrc_manifest_resource_read",
 	 wrc_test_manifest_resource_read );
+
+	WRC_TEST_RUN(
+	 "libwrc_manifest_resource_read_invalid_arguments",
+	 wrc_test_manifest_resource_read_invalid_arguments );
+
+#if defined( HAVE_WRC_TEST_MEMORY )
+
+	WRC_TEST_RUN_WITH_ARGS(
+	 "libwrc_manifest_resource_read with malloc failing",
+	 wrc_test_manifest_resource_read_memory_failures,
+	 &wrc_test_malloc_attempts_before_fail );
+
+#if defined( OPTIMIZATION_DISABLED )
+
+	WRC_TEST_RUN_WITH_ARGS(
+	 "libwrc_manifest_resource_read with memcpy failing",
+	 wrc_test_manifest_resource_read_memory_failures,
+	 &wrc_test_memcpy_attempts_before_fail );
+
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+
+#endif /* defined( HAVE_WRC_TEST_MEMORY ) */
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 

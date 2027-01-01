@@ -21,12 +21,14 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
 #endif
 
+#include "wrc_test_libcdata.h"
 #include "wrc_test_libcerror.h"
 #include "wrc_test_libwrc.h"
 #include "wrc_test_macros.h"
@@ -44,6 +46,11 @@ uint8_t wrc_test_message_table_resource_data1[ 120 ] = {
 	0x2e, 0x0d, 0x0a, 0x00, 0x24, 0x00, 0x00, 0x00, 0x4d, 0x79, 0x20, 0x6d, 0x65, 0x73, 0x73, 0x61,
 	0x67, 0x65, 0x20, 0x77, 0x69, 0x74, 0x68, 0x6f, 0x75, 0x74, 0x20, 0x70, 0x61, 0x72, 0x61, 0x6d,
 	0x65, 0x74, 0x65, 0x72, 0x73, 0x0d, 0x0a, 0x00 };
+
+uint8_t wrc_test_message_table_resource_data2[ 36 ] = {
+	0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x10, 0x00, 0x00, 0x00,
+	0x0c, 0x00, 0x01, 0x00, 0x48, 0x00, 0x69, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x00, 0x00,
+	0x61, 0x62, 0x00, 0x00 };
 
 /* Tests the libwrc_message_table_resource_initialize function
  * Returns 1 if successful or 0 if not
@@ -1211,6 +1218,515 @@ on_error:
 	return( 0 );
 }
 
+#if defined( HAVE_WRC_TEST_MEMORY )
+
+/* Tests the libwrc_message_table_resource_read function with a memory function failing at every possible call
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_message_table_resource_read_memory_failures(
+     int *attempts_before_fail )
+{
+	libcerror_error_t *error                                = NULL;
+	libwrc_message_table_resource_t *message_table_resource = NULL;
+	int result                                              = 0;
+	int test_number                                         = 0;
+
+	for( test_number = 0;
+	     test_number < 1000;
+	     test_number++ )
+	{
+		result = libwrc_message_table_resource_initialize(
+		          &message_table_resource,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		*attempts_before_fail = test_number;
+
+		result = libwrc_message_table_resource_read(
+		          message_table_resource,
+		          wrc_test_message_table_resource_data1,
+		          120,
+		          LIBWRC_CODEPAGE_WINDOWS_1252,
+		          &error );
+
+		if( *attempts_before_fail != -1 )
+		{
+			/* All calls of the memory function were successful
+			 */
+			*attempts_before_fail = -1;
+
+			break;
+		}
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		result = libwrc_message_table_resource_free(
+		          &message_table_resource,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	WRC_TEST_ASSERT_LESS_THAN_INT(
+	 "test_number",
+	 test_number,
+	 1000 );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libwrc_message_table_resource_free(
+	          &message_table_resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	*attempts_before_fail = -1;
+
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( message_table_resource != NULL )
+	{
+		libwrc_message_table_resource_free(
+		 &message_table_resource,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libwrc_message_table_resource_read function when the entries array cannot be resized
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_message_table_resource_read_resize_failure(
+     void )
+{
+	libcerror_error_t *error                                = NULL;
+	libwrc_message_table_resource_t *message_table_resource = NULL;
+	int read_index                                          = 0;
+	int result                                              = 0;
+
+	/* Initialize test
+	 */
+	result = libwrc_message_table_resource_initialize(
+	          &message_table_resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Every read adds 3 messages, the 6th read requires the entries array to be resized
+	 */
+	wrc_test_realloc_attempts_before_fail = 0;
+
+	for( read_index = 0;
+	     read_index < 16;
+	     read_index++ )
+	{
+		result = libwrc_message_table_resource_read(
+		          message_table_resource,
+		          wrc_test_message_table_resource_data1,
+		          120,
+		          LIBWRC_CODEPAGE_WINDOWS_1252,
+		          &error );
+
+		if( result != 1 )
+		{
+			break;
+		}
+	}
+	if( wrc_test_realloc_attempts_before_fail != -1 )
+	{
+		wrc_test_realloc_attempts_before_fail = -1;
+	}
+	else
+	{
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "read_index",
+		 read_index,
+		 5 );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	result = libwrc_message_table_resource_free(
+	          &message_table_resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	wrc_test_realloc_attempts_before_fail = -1;
+
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( message_table_resource != NULL )
+	{
+		libwrc_message_table_resource_free(
+		 &message_table_resource,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( HAVE_WRC_TEST_MEMORY ) */
+
+#if defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT )
+
+/* Tests the libwrc_message_table_resource functions with a missing entries array or entry
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_message_table_resource_missing_entries(
+     void )
+{
+	libcerror_error_t *error                                    = NULL;
+	libcdata_array_t *entries_array                             = NULL;
+	libwrc_message_table_resource_t *message_table_resource     = NULL;
+	libwrc_internal_message_table_resource_t *internal_resource = NULL;
+	uint32_t identifier                                         = 0;
+	int entry_index                                             = 0;
+	int item_index                                              = 0;
+	int result                                                  = 0;
+
+	/* Initialize test
+	 */
+	result = libwrc_message_table_resource_initialize(
+	          &message_table_resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	internal_resource = (libwrc_internal_message_table_resource_t *) message_table_resource;
+
+	/* Missing entries array
+	 */
+	entries_array                    = internal_resource->entries_array;
+	internal_resource->entries_array = NULL;
+
+	result = libwrc_message_table_resource_get_index_by_identifier(
+	          message_table_resource,
+	          1,
+	          &item_index,
+	          &error );
+
+	internal_resource->entries_array = entries_array;
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Missing entry
+	 */
+	result = libcdata_array_append_entry(
+	          internal_resource->entries_array,
+	          &entry_index,
+	          NULL,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libwrc_message_table_resource_get_identifier(
+	          message_table_resource,
+	          0,
+	          &identifier,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_message_table_resource_get_index_by_identifier(
+	          message_table_resource,
+	          1,
+	          &item_index,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_message_table_resource_free(
+	          &message_table_resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( message_table_resource != NULL )
+	{
+		libwrc_message_table_resource_free(
+		 &message_table_resource,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT ) */
+
+/* Tests the libwrc_message_table_resource_read function with UTF-16 and damaged message strings
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_message_table_resource_read_message_strings(
+     void )
+{
+	uint8_t data[ 36 ];
+	uint8_t utf8_string[ 16 ];
+
+	/* Every entry sets the byte at offset to byte_value, which must make reading fail
+	 */
+	struct
+	{
+		size_t offset;
+		uint8_t byte_value;
+	}
+	damages[ 6 ] = {
+		/* First message identifier exceeds the last */
+		{ 4, 5 },
+		/* UTF-16 size of the first string is not a multitude of 2 */
+		{ 16, 11 },
+		/* String size smaller than the string header */
+		{ 16, 2 },
+		/* String size exceeds the data size */
+		{ 17, 0xff },
+		/* String offset before the end of the descriptors */
+		{ 12, 4 },
+		/* String offset out of bounds */
+		{ 13, 0xff } };
+
+	libcerror_error_t *error                                = NULL;
+	libwrc_message_table_resource_t *message_table_resource = NULL;
+	const char *expected_string                             = NULL;
+	int damage_index                                        = 0;
+	int result                                              = 0;
+	int string_index                                        = 0;
+
+	/* Initialize test
+	 */
+	result = libwrc_message_table_resource_initialize(
+	          &message_table_resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular cases
+	 */
+	result = libwrc_message_table_resource_read(
+	          message_table_resource,
+	          wrc_test_message_table_resource_data2,
+	          36,
+	          LIBWRC_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* The first message is "Hi" in UTF-16 and the second "ab" in a byte stream
+	 * both with trailing 0-byte values
+	 */
+	for( string_index = 0;
+	     string_index < 2;
+	     string_index++ )
+	{
+		result = libwrc_message_table_resource_get_utf8_string(
+		          message_table_resource,
+		          string_index,
+		          utf8_string,
+		          16,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		expected_string = ( string_index == 0 ) ? "Hi" : "ab";
+
+		result = memory_compare(
+		          utf8_string,
+		          expected_string,
+		          3 );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+	}
+	result = libwrc_message_table_resource_free(
+	          &message_table_resource,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error cases
+	 */
+	for( damage_index = 0;
+	     damage_index < 6;
+	     damage_index++ )
+	{
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "data",
+		 memory_copy(
+		  data,
+		  wrc_test_message_table_resource_data2,
+		  36 ) );
+
+		data[ damages[ damage_index ].offset ] = damages[ damage_index ].byte_value;
+
+		result = libwrc_message_table_resource_initialize(
+		          &message_table_resource,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libwrc_message_table_resource_read(
+		          message_table_resource,
+		          data,
+		          36,
+		          LIBWRC_CODEPAGE_WINDOWS_1252,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		result = libwrc_message_table_resource_free(
+		          &message_table_resource,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( message_table_resource != NULL )
+	{
+		libwrc_message_table_resource_free(
+		 &message_table_resource,
+		 NULL );
+	}
+	return( 0 );
+}
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -1241,6 +1757,45 @@ int main(
 	WRC_TEST_RUN(
 	 "libwrc_message_table_resource_read",
 	 wrc_test_message_table_resource_read );
+
+	WRC_TEST_RUN(
+	 "libwrc_message_table_resource_read_message_strings",
+	 wrc_test_message_table_resource_read_message_strings );
+
+#if defined( HAVE_WRC_TEST_MEMORY )
+
+	WRC_TEST_RUN_WITH_ARGS(
+	 "libwrc_message_table_resource_read with malloc failing",
+	 wrc_test_message_table_resource_read_memory_failures,
+	 &wrc_test_malloc_attempts_before_fail );
+
+#if defined( OPTIMIZATION_DISABLED )
+
+	WRC_TEST_RUN_WITH_ARGS(
+	 "libwrc_message_table_resource_read with memcpy failing",
+	 wrc_test_message_table_resource_read_memory_failures,
+	 &wrc_test_memcpy_attempts_before_fail );
+
+	WRC_TEST_RUN_WITH_ARGS(
+	 "libwrc_message_table_resource_read with memset failing",
+	 wrc_test_message_table_resource_read_memory_failures,
+	 &wrc_test_memset_attempts_before_fail );
+
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+
+	WRC_TEST_RUN(
+	 "libwrc_message_table_resource_read_resize_failure",
+	 wrc_test_message_table_resource_read_resize_failure );
+
+#endif /* defined( HAVE_WRC_TEST_MEMORY ) */
+
+#if defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT )
+
+	WRC_TEST_RUN(
+	 "libwrc_message_table_resource_missing_entries",
+	 wrc_test_message_table_resource_missing_entries );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT ) */
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 
