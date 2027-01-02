@@ -234,6 +234,10 @@ wrc_test_resource_SOURCES = \
 	wrc_test_unused.h
 
 wrc_test_resource_LDADD = \
+	@LIBFVALUE_LIBADD@ \
+	@LIBFWNT_LIBADD@ \
+	@LIBFGUID_LIBADD@ \
+	@LIBFDATETIME_LIBADD@ \
 	@LIBBFIO_LIBADD@ \
 	@LIBCPATH_LIBADD@ \
 	@LIBCFILE_LIBADD@ \
