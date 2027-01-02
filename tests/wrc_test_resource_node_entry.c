@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -1706,6 +1707,297 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libwrc_resource_node_entry functions with an invalid, missing or unsupported name
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_resource_node_entry_name_failures(
+     void )
+{
+	libwrc_resource_node_entry_t resource_node_entry;
+	uint8_t utf8_string[ 8 ];
+	uint16_t utf16_string[ 8 ];
+
+	libcerror_error_t *error = NULL;
+	size_t string_size       = 0;
+	int result               = 0;
+	int type                 = 0;
+
+	/* Initialize test
+	 */
+	if( memory_set(
+	     &resource_node_entry,
+	     0,
+	     sizeof( libwrc_resource_node_entry_t ) ) == NULL )
+	{
+		return( 0 );
+	}
+	/* Test error cases
+	 */
+	result = libwrc_resource_node_entry_get_type(
+	          NULL,
+	          &type,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_resource_node_entry_set_name_string(
+	          NULL,
+	          (uint8_t *) "a\x00",
+	          2,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_resource_node_entry_set_name_string(
+	          &resource_node_entry,
+	          NULL,
+	          2,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_resource_node_entry_set_name_string(
+	          &resource_node_entry,
+	          (uint8_t *) "a\x00",
+	          0,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* An entry without a name
+	 */
+	result = libwrc_resource_node_entry_get_utf8_name_size(
+	          &resource_node_entry,
+	          &string_size,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libwrc_resource_node_entry_get_utf8_name(
+	          &resource_node_entry,
+	          utf8_string,
+	          8,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libwrc_resource_node_entry_get_utf16_name_size(
+	          &resource_node_entry,
+	          &string_size,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libwrc_resource_node_entry_get_utf16_name(
+	          &resource_node_entry,
+	          utf16_string,
+	          8,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#if defined( HAVE_WRC_TEST_MEMORY )
+
+	wrc_test_malloc_attempts_before_fail = 0;
+
+	result = libwrc_resource_node_entry_set_name_string(
+	          &resource_node_entry,
+	          (uint8_t *) "a\x00",
+	          2,
+	          &error );
+
+	if( wrc_test_malloc_attempts_before_fail != -1 )
+	{
+		wrc_test_malloc_attempts_before_fail = -1;
+
+		memory_free(
+		 resource_node_entry.name_string );
+
+		resource_node_entry.name_string      = NULL;
+		resource_node_entry.name_string_size = 0;
+	}
+	else
+	{
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+#if defined( OPTIMIZATION_DISABLED )
+
+	wrc_test_memcpy_attempts_before_fail = 0;
+
+	result = libwrc_resource_node_entry_set_name_string(
+	          &resource_node_entry,
+	          (uint8_t *) "a\x00",
+	          2,
+	          &error );
+
+	if( wrc_test_memcpy_attempts_before_fail != -1 )
+	{
+		wrc_test_memcpy_attempts_before_fail = -1;
+
+		memory_free(
+		 resource_node_entry.name_string );
+
+		resource_node_entry.name_string      = NULL;
+		resource_node_entry.name_string_size = 0;
+	}
+	else
+	{
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+#endif /* defined( HAVE_WRC_TEST_MEMORY ) */
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "resource_node_entry.name_string",
+	 resource_node_entry.name_string );
+
+	/* A UTF-16 stream with an odd number of bytes
+	 */
+	resource_node_entry.name_string      = utf8_string;
+	resource_node_entry.name_string_size = 1;
+	utf8_string[ 0 ]                     = 'a';
+
+	result = libwrc_resource_node_entry_get_utf8_name_size(
+	          &resource_node_entry,
+	          &string_size,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_resource_node_entry_get_utf16_name_size(
+	          &resource_node_entry,
+	          &string_size,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( ( resource_node_entry.name_string != NULL )
+	 && ( resource_node_entry.name_string != utf8_string ) )
+	{
+		memory_free(
+		 resource_node_entry.name_string );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT ) */
 
 /* The main program
@@ -1741,6 +2033,10 @@ int main(
 	WRC_TEST_RUN(
 	 "libwrc_resource_node_entry_free",
 	 wrc_test_resource_node_entry_free );
+
+	WRC_TEST_RUN(
+	 "libwrc_resource_node_entry_name_failures",
+	 wrc_test_resource_node_entry_name_failures );
 
 	WRC_TEST_RUN(
 	 "libwrc_resource_node_entry_read_data",

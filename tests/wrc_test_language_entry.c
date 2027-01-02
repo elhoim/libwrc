@@ -625,6 +625,97 @@ on_error:
 	return( 0 );
 }
 
+/* Frees a value but returns an error
+ * Returns -1
+ */
+int wrc_test_language_entry_free_value_with_error(
+     intptr_t **value,
+     libcerror_error_t **error WRC_TEST_ATTRIBUTE_UNUSED )
+{
+	WRC_TEST_UNREFERENCED_PARAMETER( error )
+
+	*value = NULL;
+
+	return( -1 );
+}
+
+/* Tests the libwrc_language_entry_free function with a value that cannot be freed
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_language_entry_free_failure(
+     void )
+{
+	libcerror_error_t *error                = NULL;
+	libwrc_language_entry_t *language_entry = NULL;
+	int result                              = 0;
+	int value                               = 0;
+	int value_index                         = 0;
+
+	/* Initialize test
+	 */
+	result = libwrc_language_entry_initialize(
+	          &language_entry,
+	          0x0409UL,
+	          &wrc_test_language_entry_free_value_with_error,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libwrc_language_entry_append_value(
+	          language_entry,
+	          &value_index,
+	          (intptr_t *) &value,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libwrc_language_entry_free(
+	          &language_entry,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "language_entry",
+	 language_entry );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( language_entry != NULL )
+	{
+		libwrc_language_entry_free(
+		 &language_entry,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT ) */
 
 /* The main program
@@ -655,6 +746,10 @@ int main(
 	WRC_TEST_RUN(
 	 "libwrc_language_entry_free",
 	 wrc_test_language_entry_free );
+
+	WRC_TEST_RUN(
+	 "libwrc_language_entry_free_failure",
+	 wrc_test_language_entry_free_failure );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT ) */
 

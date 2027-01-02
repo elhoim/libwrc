@@ -30,6 +30,7 @@
 #include <stdlib.h>
 #endif
 
+#include "wrc_test_libbfio.h"
 #include "wrc_test_libcerror.h"
 #include "wrc_test_libwrc.h"
 #include "wrc_test_macros.h"
@@ -37,6 +38,13 @@
 #include "wrc_test_unused.h"
 
 #include "../wrctools/info_handle.h"
+
+#if defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT )
+#include "../libwrc/libwrc_data_descriptor.h"
+#include "../libwrc/libwrc_io_handle.h"
+#include "../libwrc/libwrc_resource_node_entry.h"
+#include "../libwrc/libwrc_stream.h"
+#endif
 
 static const uint8_t wrc_test_tools_info_handle_manifest_data[ 381 ] = {
 	0x3c, 0x3f, 0x78, 0x6d, 0x6c, 0x20, 0x76, 0x65, 0x72, 0x73, 0x69, 0x6f, 0x6e, 0x3d, 0x27, 0x31,
@@ -2610,6 +2618,1148 @@ on_error:
 	return( 0 );
 }
 
+/* Writes a PE executable with a resource section to a file and opens it with a new info handle
+ * Returns 1 if successful or 0 if not
+ */
+static int wrc_test_tools_info_handle_open_resource_section(
+            const char *filename,
+            const system_character_t *system_filename,
+            const uint8_t *rsrc_data,
+            size_t rsrc_data_size,
+            FILE *notify_stream,
+            info_handle_t **info_handle )
+{
+	uint8_t *pe_data    = NULL;
+	size_t pe_data_size = 0;
+	int result          = 0;
+
+	pe_data = wrc_test_tools_info_handle_generate_pe_data(
+	           ".rsrc",
+	           rsrc_data,
+	           rsrc_data_size,
+	           0x00001000UL,
+	           &pe_data_size );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "pe_data",
+	 pe_data );
+
+	result = wrc_test_tools_info_handle_write_file(
+	          filename,
+	          pe_data,
+	          pe_data_size );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	memory_free(
+	 pe_data );
+
+	pe_data = NULL;
+
+	result = info_handle_initialize(
+	          info_handle,
+	          NULL );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	( *info_handle )->notify_stream = notify_stream;
+
+	result = info_handle_open_input(
+	          *info_handle,
+	          system_filename,
+	          NULL );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( pe_data != NULL )
+	{
+		memory_free(
+		 pe_data );
+	}
+	return( 0 );
+}
+
+/* Tests the info_handle fprint functions on damaged resources
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_tools_info_handle_fprint_damaged_resources(
+     void )
+{
+	/* Every entry sets up to 2 parts of the resource section, which must make printing fail
+	 */
+	struct
+	{
+		size_t offset1;
+		size_t data_size1;
+		uint8_t data1[ 4 ];
+		size_t offset2;
+		size_t data_size2;
+		uint8_t data2[ 4 ];
+		int (*fprint)(info_handle_t *, libcerror_error_t **);
+	}
+	damages[ 10 ] = {
+		/* Manifest that is not valid UTF-8 */
+		{ 0x071c, 2, { 0xff, 0xff, 0x00, 0x00 }, 0, 0, { 0x00, 0x00, 0x00, 0x00 }, &info_handle_manifest_resource_fprint },
+		/* UTF-16 message with an unpaired surrogate */
+		{ 0x03c6, 4, { 0x01, 0x00, 0x00, 0xd8 }, 0, 0, { 0x00, 0x00, 0x00, 0x00 }, &info_handle_message_table_resource_fprint },
+		/* MUI main name, MUI name and language with an odd number of bytes */
+		{ 0x028c + 0x58, 2, { 0x29, 0x00, 0x00, 0x00 }, 0, 0, { 0x00, 0x00, 0x00, 0x00 }, &info_handle_mui_resource_fprint },
+		{ 0x028c + 0x68, 2, { 0x0d, 0x00, 0x00, 0x00 }, 0, 0, { 0x00, 0x00, 0x00, 0x00 }, &info_handle_mui_resource_fprint },
+		{ 0x028c + 0x80, 2, { 0x0b, 0x00, 0x00, 0x00 }, 0, 0, { 0x00, 0x00, 0x00, 0x00 }, &info_handle_mui_resource_fprint },
+		/* String with an unpaired UTF-16 surrogate */
+		{ 0x0374 + 18, 2, { 0x00, 0xd8, 0x00, 0x00 }, 0, 0, { 0x00, 0x00, 0x00, 0x00 }, &info_handle_string_table_resource_fprint },
+		/* Resource type name with an unpaired UTF-16 surrogate */
+		{ 0x0272, 2, { 0x00, 0xd8, 0x00, 0x00 }, 0, 0, { 0x00, 0x00, 0x00, 0x00 }, &info_handle_stream_fprint },
+		{ 0x0272, 2, { 0x00, 0xd8, 0x00, 0x00 }, 0, 0, { 0x00, 0x00, 0x00, 0x00 }, &info_handle_resource_hierarchy_fprint },
+		/* Resource item name with an unpaired UTF-16 surrogate */
+		{ 0x027e, 2, { 0x00, 0xd8, 0x00, 0x00 }, 0, 0, { 0x00, 0x00, 0x00, 0x00 }, &info_handle_resource_hierarchy_fprint },
+		/* Sub item that uses the resource item name with an unpaired UTF-16 surrogate */
+		{ 0x027e, 2, { 0x00, 0xd8, 0x00, 0x00 }, 0x0188, 4, { 0x7c, 0x02, 0x00, 0x80 }, &info_handle_resource_hierarchy_fprint } };
+
+	FILE *notify_stream        = NULL;
+	info_handle_t *info_handle = NULL;
+	libcerror_error_t *error   = NULL;
+	uint8_t *rsrc_data         = NULL;
+	size_t rsrc_data_size      = 0;
+	int damage_index           = 0;
+	int result                 = 0;
+
+	notify_stream = tmpfile();
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "notify_stream",
+	 notify_stream );
+
+	for( damage_index = 0;
+	     damage_index < 10;
+	     damage_index++ )
+	{
+		rsrc_data = wrc_test_tools_info_handle_generate_rsrc_data(
+		             0x00001000UL,
+		             0,
+		             &rsrc_data_size );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "rsrc_data",
+		 rsrc_data );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "rsrc_data",
+		 memory_copy(
+		  &( rsrc_data[ damages[ damage_index ].offset1 ] ),
+		  damages[ damage_index ].data1,
+		  damages[ damage_index ].data_size1 ) );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "rsrc_data",
+		 memory_copy(
+		  &( rsrc_data[ damages[ damage_index ].offset2 ] ),
+		  damages[ damage_index ].data2,
+		  damages[ damage_index ].data_size2 ) );
+
+		result = wrc_test_tools_info_handle_open_resource_section(
+		          "wrc_test_tools_info_handle_damaged.exe",
+		          _SYSTEM_STRING( "wrc_test_tools_info_handle_damaged.exe" ),
+		          rsrc_data,
+		          rsrc_data_size,
+		          notify_stream,
+		          &info_handle );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		memory_free(
+		 rsrc_data );
+
+		rsrc_data = NULL;
+
+		result = damages[ damage_index ].fprint(
+		          info_handle,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		result = info_handle_close_input(
+		          info_handle,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		result = info_handle_free(
+		          &info_handle,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	fclose(
+	 notify_stream );
+
+	remove(
+	 "wrc_test_tools_info_handle_damaged.exe" );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( rsrc_data != NULL )
+	{
+		memory_free(
+		 rsrc_data );
+	}
+	if( info_handle != NULL )
+	{
+		info_handle_free(
+		 &info_handle,
+		 NULL );
+	}
+	if( notify_stream != NULL )
+	{
+		fclose(
+		 notify_stream );
+	}
+	remove(
+	 "wrc_test_tools_info_handle_damaged.exe" );
+
+	return( 0 );
+}
+
+/* Tests the info_handle fprint functions when the resource data cannot be read
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_tools_info_handle_fprint_read_failures(
+     void )
+{
+	int (*fprint_functions[ 5 ])(info_handle_t *, libcerror_error_t **) = {
+		&info_handle_manifest_resource_fprint,
+		&info_handle_message_table_resource_fprint,
+		&info_handle_mui_resource_fprint,
+		&info_handle_string_table_resource_fprint,
+		&info_handle_version_information_resource_fprint };
+
+	FILE *notify_stream        = NULL;
+	info_handle_t *info_handle = NULL;
+	libcerror_error_t *error   = NULL;
+	uint8_t *rsrc_data         = NULL;
+	size_t rsrc_data_size      = 0;
+	int function_index         = 0;
+	int result                 = 0;
+
+	/* Initialize test
+	 */
+	notify_stream = tmpfile();
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "notify_stream",
+	 notify_stream );
+
+	rsrc_data = wrc_test_tools_info_handle_generate_rsrc_data(
+	             0x00001000UL,
+	             0,
+	             &rsrc_data_size );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "rsrc_data",
+	 rsrc_data );
+
+	result = wrc_test_tools_info_handle_open_resource_section(
+	          "wrc_test_tools_info_handle_read.exe",
+	          _SYSTEM_STRING( "wrc_test_tools_info_handle_read.exe" ),
+	          rsrc_data,
+	          rsrc_data_size,
+	          notify_stream,
+	          &info_handle );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	memory_free(
+	 rsrc_data );
+
+	rsrc_data = NULL;
+
+	/* Reading from a closed file IO handle fails
+	 */
+	result = libbfio_handle_close(
+	          info_handle->resource_section_file_io_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	for( function_index = 0;
+	     function_index < 5;
+	     function_index++ )
+	{
+		result = fprint_functions[ function_index ](
+		          info_handle,
+		          &error );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Closing the resource stream fails as its file IO handle was already closed
+	 */
+	result = info_handle_free(
+	          &info_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "info_handle",
+	 info_handle );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	fclose(
+	 notify_stream );
+
+	remove(
+	 "wrc_test_tools_info_handle_read.exe" );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( rsrc_data != NULL )
+	{
+		memory_free(
+		 rsrc_data );
+	}
+	if( info_handle != NULL )
+	{
+		info_handle_free(
+		 &info_handle,
+		 NULL );
+	}
+	if( notify_stream != NULL )
+	{
+		fclose(
+		 notify_stream );
+	}
+	remove(
+	 "wrc_test_tools_info_handle_read.exe" );
+
+	return( 0 );
+}
+
+/* Tests the info_handle functions with an incomplete info handle
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_tools_info_handle_incomplete(
+     void )
+{
+	info_handle_t *info_handle             = NULL;
+	libcerror_error_t *error               = NULL;
+	libexe_file_t *input_exe_file          = NULL;
+	libwrc_stream_t *input_resource_stream = NULL;
+	int result                             = 0;
+
+	/* Initialize test
+	 */
+	result = info_handle_initialize(
+	          &info_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Missing input EXE file
+	 */
+	input_exe_file              = info_handle->input_exe_file;
+	info_handle->input_exe_file = NULL;
+
+	result = info_handle_signal_abort(
+	          info_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	info_handle->input_exe_file = input_exe_file;
+
+	/* Missing input resource stream
+	 */
+	input_resource_stream              = info_handle->input_resource_stream;
+	info_handle->input_resource_stream = NULL;
+
+	result = wrc_test_tools_info_handle_write_file(
+	          "wrc_test_tools_info_handle_incomplete.rsrc",
+	          (const uint8_t *) "test",
+	          4 );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = info_handle_open_input(
+	          info_handle,
+	          _SYSTEM_STRING( "wrc_test_tools_info_handle_incomplete.rsrc" ),
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = info_handle_close_input(
+	          info_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	info_handle->input_resource_stream = input_resource_stream;
+
+	result = info_handle_free(
+	          &info_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	remove(
+	 "wrc_test_tools_info_handle_incomplete.rsrc" );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( info_handle != NULL )
+	{
+		info_handle_free(
+		 &info_handle,
+		 NULL );
+	}
+	remove(
+	 "wrc_test_tools_info_handle_incomplete.rsrc" );
+
+	return( 0 );
+}
+
+#if defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT )
+
+/* Retrieves the resource node entry of a specific resource type, its first item or its first language
+ * Returns 1 if successful or 0 if not
+ */
+static int wrc_test_tools_info_handle_get_node_entry(
+            info_handle_t *info_handle,
+            uint32_t resource_type,
+            int node_level,
+            libwrc_resource_node_entry_t **resource_node_entry )
+{
+	libcdata_tree_node_t *node     = NULL;
+	libcdata_tree_node_t *sub_node = NULL;
+	int number_of_sub_nodes        = 0;
+	int sub_node_index             = 0;
+
+	node = ( (libwrc_internal_stream_t *) info_handle->input_resource_stream )->resources_root_node;
+
+	if( libcdata_tree_node_get_number_of_sub_nodes(
+	     node,
+	     &number_of_sub_nodes,
+	     NULL ) != 1 )
+	{
+		return( 0 );
+	}
+	for( sub_node_index = 0;
+	     sub_node_index < number_of_sub_nodes;
+	     sub_node_index++ )
+	{
+		if( ( libcdata_tree_node_get_sub_node_by_index(
+		       node,
+		       sub_node_index,
+		       &sub_node,
+		       NULL ) != 1 )
+		 || ( libcdata_tree_node_get_value(
+		       sub_node,
+		       (intptr_t **) resource_node_entry,
+		       NULL ) != 1 ) )
+		{
+			return( 0 );
+		}
+		if( ( *resource_node_entry )->identifier == resource_type )
+		{
+			break;
+		}
+	}
+	if( sub_node_index >= number_of_sub_nodes )
+	{
+		return( 0 );
+	}
+	while( node_level > 0 )
+	{
+		node = sub_node;
+
+		if( ( libcdata_tree_node_get_sub_node_by_index(
+		       node,
+		       0,
+		       &sub_node,
+		       NULL ) != 1 )
+		 || ( libcdata_tree_node_get_value(
+		       sub_node,
+		       (intptr_t **) resource_node_entry,
+		       NULL ) != 1 ) )
+		{
+			return( 0 );
+		}
+		node_level--;
+	}
+	return( 1 );
+}
+
+/* Tests the info_handle_signal_abort function with a resource stream without an IO handle
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_tools_info_handle_signal_abort_without_io_handle(
+     void )
+{
+	info_handle_t *info_handle                = NULL;
+	libcerror_error_t *error                  = NULL;
+	libwrc_internal_stream_t *internal_stream = NULL;
+	libwrc_io_handle_t *io_handle             = NULL;
+	int result                                = 0;
+
+	/* Initialize test
+	 */
+	result = info_handle_initialize(
+	          &info_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error cases
+	 */
+	internal_stream            = (libwrc_internal_stream_t *) info_handle->input_resource_stream;
+	io_handle                  = internal_stream->io_handle;
+	internal_stream->io_handle = NULL;
+
+	result = info_handle_signal_abort(
+	          info_handle,
+	          &error );
+
+	internal_stream->io_handle = io_handle;
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = info_handle_free(
+	          &info_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( info_handle != NULL )
+	{
+		info_handle_free(
+		 &info_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the info_handle fprint functions with a manifest string and MUI names
+ * that are larger than the maximum allocation size
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_tools_info_handle_fprint_large_strings(
+     void )
+{
+	/* The offsets of the MUI main name, MUI name and language value descriptors
+	 */
+	size_t mui_name_offsets[ 3 ] = { 0x54, 0x64, 0x7c };
+
+	/* The first string is that of the manifest, the others are the MUI names
+	 * With wide system characters a MUI name that fits in the data cannot be too large
+	 */
+#if defined( HAVE_WIDE_SYSTEM_CHARACTER )
+	int number_of_strings = 1;
+#else
+	int number_of_strings = 4;
+#endif
+
+	FILE *notify_stream                               = NULL;
+	info_handle_t *info_handle                        = NULL;
+	libbfio_handle_t *file_io_handle                  = NULL;
+	libbfio_handle_t *section_file_io_handle          = NULL;
+	libcerror_error_t *error                          = NULL;
+	libwrc_internal_stream_t *internal_stream         = NULL;
+	libwrc_resource_node_entry_t *resource_node_entry = NULL;
+	uint8_t *data                                     = NULL;
+	uint8_t *rsrc_data                                = NULL;
+	size_t rsrc_data_size                             = 0;
+	int result                                        = 0;
+	int string_index                                  = 0;
+
+	/* Initialize test
+	 */
+	data = (uint8_t *) memory_allocate(
+	                    MEMORY_MAXIMUM_ALLOCATION_SIZE );
+
+	if( data == NULL )
+	{
+		/* Not enough memory to run this test
+		 */
+		return( 1 );
+	}
+	notify_stream = tmpfile();
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "notify_stream",
+	 notify_stream );
+
+	rsrc_data = wrc_test_tools_info_handle_generate_rsrc_data(
+	             0x00001000UL,
+	             0,
+	             &rsrc_data_size );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "rsrc_data",
+	 rsrc_data );
+
+	result = wrc_test_tools_info_handle_open_resource_section(
+	          "wrc_test_tools_info_handle_large.exe",
+	          _SYSTEM_STRING( "wrc_test_tools_info_handle_large.exe" ),
+	          rsrc_data,
+	          rsrc_data_size,
+	          notify_stream,
+	          &info_handle );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	memory_free(
+	 rsrc_data );
+
+	rsrc_data = NULL;
+
+	/* The data is valid as an UTF-8 manifest and as UTF-16 MUI names
+	 * of the character U+4e4e, which needs 3 bytes in UTF-8
+	 */
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "data",
+	 memory_set(
+	  data,
+	  0x4e,
+	  MEMORY_MAXIMUM_ALLOCATION_SIZE ) );
+
+	result = libbfio_memory_range_initialize(
+	          &file_io_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_memory_range_set(
+	          file_io_handle,
+	          data,
+	          MEMORY_MAXIMUM_ALLOCATION_SIZE,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_handle_open(
+	          file_io_handle,
+	          LIBBFIO_OPEN_READ,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Let the resource stream read from the large data
+	 */
+	internal_stream                 = (libwrc_internal_stream_t *) info_handle->input_resource_stream;
+	section_file_io_handle          = internal_stream->file_io_handle;
+	internal_stream->file_io_handle = file_io_handle;
+
+	for( string_index = 0;
+	     string_index < number_of_strings;
+	     string_index++ )
+	{
+		if( string_index > 0 )
+		{
+			/* A MUI header with a single value descriptor that is set
+			 */
+			WRC_TEST_ASSERT_IS_NOT_NULL(
+			 "data",
+			 memory_copy(
+			  data,
+			  wrc_test_tools_info_handle_mui_data,
+			  0x54 ) );
+
+			WRC_TEST_ASSERT_IS_NOT_NULL(
+			 "data",
+			 memory_set(
+			  &( data[ 0x54 ] ),
+			  0,
+			  0x84 - 0x54 ) );
+
+			byte_stream_copy_from_uint32_little_endian(
+			 &( data[ 4 ] ),
+			 MEMORY_MAXIMUM_ALLOCATION_SIZE );
+			byte_stream_copy_from_uint32_little_endian(
+			 &( data[ mui_name_offsets[ string_index - 1 ] ] ),
+			 0x84 );
+			byte_stream_copy_from_uint32_little_endian(
+			 &( data[ mui_name_offsets[ string_index - 1 ] + 4 ] ),
+			 ( MEMORY_MAXIMUM_ALLOCATION_SIZE / 4 ) * 3 );
+		}
+		result = wrc_test_tools_info_handle_get_node_entry(
+		          info_handle,
+		          ( string_index == 0 ) ? LIBWRC_RESOURCE_IDENTIFIER_MANIFEST : 0x80000268UL,
+		          2,
+		          &resource_node_entry );
+
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		resource_node_entry->data_descriptor->virtual_address = internal_stream->io_handle->virtual_address;
+		resource_node_entry->data_descriptor->size            = (uint32_t) MEMORY_MAXIMUM_ALLOCATION_SIZE;
+
+		if( string_index == 0 )
+		{
+			result = info_handle_manifest_resource_fprint(
+			          info_handle,
+			          &error );
+		}
+		else
+		{
+			result = info_handle_mui_resource_fprint(
+			          info_handle,
+			          &error );
+		}
+		WRC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		WRC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Clean up
+	 */
+	internal_stream->file_io_handle = section_file_io_handle;
+
+	result = info_handle_close_input(
+	          info_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = info_handle_free(
+	          &info_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_handle_free(
+	          &file_io_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	memory_free(
+	 data );
+
+	fclose(
+	 notify_stream );
+
+	remove(
+	 "wrc_test_tools_info_handle_large.exe" );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( info_handle != NULL )
+	{
+		if( section_file_io_handle != NULL )
+		{
+			( (libwrc_internal_stream_t *) info_handle->input_resource_stream )->file_io_handle = section_file_io_handle;
+		}
+		info_handle_free(
+		 &info_handle,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	if( rsrc_data != NULL )
+	{
+		memory_free(
+		 rsrc_data );
+	}
+	if( data != NULL )
+	{
+		memory_free(
+		 data );
+	}
+	if( notify_stream != NULL )
+	{
+		fclose(
+		 notify_stream );
+	}
+	remove(
+	 "wrc_test_tools_info_handle_large.exe" );
+
+	return( 0 );
+}
+
+/* Frees an IO handle but returns an error
+ * Returns -1
+ */
+static int wrc_test_tools_info_handle_failing_io_free(
+            intptr_t **io_handle,
+            libcerror_error_t **error WRC_TEST_ATTRIBUTE_UNUSED )
+{
+	WRC_TEST_UNREFERENCED_PARAMETER( error )
+
+	*io_handle = NULL;
+
+	return( -1 );
+}
+
+/* Tests the info_handle_free function with input that cannot be freed or closed
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_tools_info_handle_free_failures(
+     void )
+{
+	info_handle_t *info_handle       = NULL;
+	libbfio_handle_t *file_io_handle = NULL;
+	libcerror_error_t *error         = NULL;
+	uint8_t *pe_data                 = NULL;
+	size_t pe_data_size              = 0;
+	int io_handle                    = 0;
+	int result                       = 0;
+
+	/* A resource section file IO handle that cannot be freed
+	 */
+	result = info_handle_initialize(
+	          &info_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_handle_initialize(
+	          &( info_handle->resource_section_file_io_handle ),
+	          (intptr_t *) &io_handle,
+	          &wrc_test_tools_info_handle_failing_io_free,
+	          NULL,
+	          NULL,
+	          NULL,
+	          NULL,
+	          NULL,
+	          NULL,
+	          NULL,
+	          NULL,
+	          NULL,
+	          LIBBFIO_FLAG_IO_HANDLE_MANAGED,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = info_handle_free(
+	          &info_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "info_handle",
+	 info_handle );
+
+	/* An input EXE file that cannot be closed
+	 */
+	pe_data = wrc_test_tools_info_handle_generate_pe_data(
+	           ".rsrc",
+	           (const uint8_t *) "test",
+	           4,
+	           0x00001000UL,
+	           &pe_data_size );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "pe_data",
+	 pe_data );
+
+	result = libbfio_memory_range_initialize(
+	          &file_io_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_memory_range_set(
+	          file_io_handle,
+	          pe_data,
+	          pe_data_size,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = info_handle_initialize(
+	          &info_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libexe_file_open_file_io_handle(
+	          info_handle->input_exe_file,
+	          file_io_handle,
+	          LIBEXE_OPEN_READ,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Closing the EXE file fails as its file IO handle was already closed
+	 */
+	result = libbfio_handle_close(
+	          file_io_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = info_handle_free(
+	          &info_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "info_handle",
+	 info_handle );
+
+	result = libbfio_handle_free(
+	          &file_io_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	memory_free(
+	 pe_data );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( info_handle != NULL )
+	{
+		info_handle_free(
+		 &info_handle,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	if( pe_data != NULL )
+	{
+		memory_free(
+		 pe_data );
+	}
+	return( 0 );
+}
+
+#endif /* defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT ) */
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -2644,6 +3794,34 @@ int main(
 	WRC_TEST_RUN(
 	 "info_handle_open_and_fprint",
 	 wrc_test_tools_info_handle_open_and_fprint );
+
+	WRC_TEST_RUN(
+	 "info_handle_incomplete",
+	 wrc_test_tools_info_handle_incomplete );
+
+	WRC_TEST_RUN(
+	 "info_handle_fprint_damaged_resources",
+	 wrc_test_tools_info_handle_fprint_damaged_resources );
+
+	WRC_TEST_RUN(
+	 "info_handle_fprint_read_failures",
+	 wrc_test_tools_info_handle_fprint_read_failures );
+
+#if defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT )
+
+	WRC_TEST_RUN(
+	 "info_handle_free_failures",
+	 wrc_test_tools_info_handle_free_failures );
+
+	WRC_TEST_RUN(
+	 "info_handle_signal_abort_without_io_handle",
+	 wrc_test_tools_info_handle_signal_abort_without_io_handle );
+
+	WRC_TEST_RUN(
+	 "info_handle_fprint_large_strings",
+	 wrc_test_tools_info_handle_fprint_large_strings );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT ) */
 
 	return( EXIT_SUCCESS );
 

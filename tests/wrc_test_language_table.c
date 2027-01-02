@@ -28,6 +28,7 @@
 #include <stdlib.h>
 #endif
 
+#include "wrc_test_libcdata.h"
 #include "wrc_test_libcerror.h"
 #include "wrc_test_libwrc.h"
 #include "wrc_test_macros.h"
@@ -1082,6 +1083,232 @@ on_error:
 	return( 0 );
 }
 
+/* Frees a value but returns an error
+ * Returns -1
+ */
+int wrc_test_language_table_free_value_with_error(
+     intptr_t **value,
+     libcerror_error_t **error WRC_TEST_ATTRIBUTE_UNUSED )
+{
+	WRC_TEST_UNREFERENCED_PARAMETER( error )
+
+	*value = NULL;
+
+	return( -1 );
+}
+
+/* Tests the libwrc_language_table functions with missing and damaged entries
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_language_table_damaged_entries(
+     void )
+{
+	libcdata_array_t *entries_array         = NULL;
+	libcerror_error_t *error                = NULL;
+	libwrc_language_entry_t *language_entry = NULL;
+	libwrc_language_entry_t *found_entry    = NULL;
+	libwrc_language_table_t *language_table = NULL;
+	uint32_t identifier                     = 0;
+	int entry_index                         = 0;
+	int result                              = 0;
+	int value                               = 0;
+	int value_index                         = 0;
+
+	/* Initialize test
+	 */
+	result = libwrc_language_table_initialize(
+	          &language_table,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Missing entries array
+	 */
+	entries_array                 = language_table->entries_array;
+	language_table->entries_array = NULL;
+
+	result = libwrc_language_table_get_entry_by_identifier(
+	          language_table,
+	          0x0409UL,
+	          &found_entry,
+	          &error );
+
+	language_table->entries_array = entries_array;
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Missing entry
+	 */
+	result = libcdata_array_append_entry(
+	          language_table->entries_array,
+	          &entry_index,
+	          NULL,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libwrc_language_table_get_identifier(
+	          language_table,
+	          0,
+	          &identifier,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_language_table_get_entry_by_identifier(
+	          language_table,
+	          0x0409UL,
+	          &found_entry,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_language_table_free(
+	          &language_table,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* An entry that cannot be freed
+	 */
+	result = libwrc_language_table_initialize(
+	          &language_table,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libwrc_language_entry_initialize(
+	          &language_entry,
+	          0x0409UL,
+	          &wrc_test_language_table_free_value_with_error,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libwrc_language_entry_append_value(
+	          language_entry,
+	          &value_index,
+	          (intptr_t *) &value,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libwrc_language_table_append_entry(
+	          language_table,
+	          &entry_index,
+	          language_entry,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	language_entry = NULL;
+
+	result = libwrc_language_table_free(
+	          &language_table,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "language_table",
+	 language_table );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( language_entry != NULL )
+	{
+		libwrc_language_entry_free(
+		 &language_entry,
+		 NULL );
+	}
+	if( language_table != NULL )
+	{
+		libwrc_language_table_free(
+		 &language_table,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT ) */
 
 /* The main program
@@ -1112,6 +1339,10 @@ int main(
 	WRC_TEST_RUN(
 	 "libwrc_language_table_free",
 	 wrc_test_language_table_free );
+
+	WRC_TEST_RUN(
+	 "libwrc_language_table_damaged_entries",
+	 wrc_test_language_table_damaged_entries );
 
 	WRC_TEST_RUN(
 	 "libwrc_language_table_get_number_of_entries",

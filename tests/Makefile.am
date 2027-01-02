@@ -149,6 +149,7 @@ wrc_test_language_entry_LDADD = \
 
 wrc_test_language_table_SOURCES = \
 	wrc_test_language_table.c \
+	wrc_test_libcdata.h \
 	wrc_test_libcerror.h \
 	wrc_test_libwrc.h \
 	wrc_test_macros.h \
@@ -156,6 +157,7 @@ wrc_test_language_table_SOURCES = \
 	wrc_test_unused.h
 
 wrc_test_language_table_LDADD = \
+	@LIBCDATA_LIBADD@ \
 	../libwrc/libwrc.la \
 	@LIBCERROR_LIBADD@
 
@@ -172,6 +174,7 @@ wrc_test_manifest_resource_LDADD = \
 	@LIBCERROR_LIBADD@
 
 wrc_test_message_table_resource_SOURCES = \
+	wrc_test_libcdata.h \
 	wrc_test_libcerror.h \
 	wrc_test_libwrc.h \
 	wrc_test_macros.h \
@@ -180,6 +183,7 @@ wrc_test_message_table_resource_SOURCES = \
 	wrc_test_unused.h
 
 wrc_test_message_table_resource_LDADD = \
+	@LIBCDATA_LIBADD@ \
 	../libwrc/libwrc.la \
 	@LIBCERROR_LIBADD@
 
@@ -230,6 +234,10 @@ wrc_test_resource_SOURCES = \
 	wrc_test_unused.h
 
 wrc_test_resource_LDADD = \
+	@LIBFVALUE_LIBADD@ \
+	@LIBFWNT_LIBADD@ \
+	@LIBFGUID_LIBADD@ \
+	@LIBFDATETIME_LIBADD@ \
 	@LIBBFIO_LIBADD@ \
 	@LIBCPATH_LIBADD@ \
 	@LIBCFILE_LIBADD@ \
@@ -312,6 +320,7 @@ wrc_test_stream_SOURCES = \
 	wrc_test_functions.c wrc_test_functions.h \
 	wrc_test_getopt.c wrc_test_getopt.h \
 	wrc_test_libbfio.h \
+	wrc_test_libcdata.h \
 	wrc_test_libcerror.h \
 	wrc_test_libclocale.h \
 	wrc_test_libcnotify.h \
@@ -337,6 +346,7 @@ wrc_test_stream_LDADD = \
 	@PTHREAD_LIBADD@
 
 wrc_test_string_table_resource_SOURCES = \
+	wrc_test_libcdata.h \
 	wrc_test_libcerror.h \
 	wrc_test_libwrc.h \
 	wrc_test_macros.h \
@@ -345,6 +355,7 @@ wrc_test_string_table_resource_SOURCES = \
 	wrc_test_unused.h
 
 wrc_test_string_table_resource_LDADD = \
+	@LIBCDATA_LIBADD@ \
 	../libwrc/libwrc.la \
 	@LIBCERROR_LIBADD@
 
@@ -382,6 +393,7 @@ wrc_test_tools_getopt_LDADD = \
 
 wrc_test_tools_info_handle_SOURCES = \
 	../wrctools/info_handle.c ../wrctools/info_handle.h \
+	wrc_test_libbfio.h \
 	wrc_test_libcerror.h \
 	wrc_test_macros.h \
 	wrc_test_memory.c wrc_test_memory.h \

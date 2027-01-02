@@ -626,6 +626,27 @@ int wrc_test_version_values_read_string_file_information(
 	libcerror_error_free(
 	 &error );
 
+	/* Data too small to hold a size
+	 */
+	read_count = libwrc_version_values_read_string_file_information(
+	              language_entry,
+	              error_data,
+	              3,
+	              2,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	return( 1 );
 
 on_error:
@@ -645,6 +666,9 @@ int wrc_test_version_values_read_string_table(
 {
 	uint8_t error_data[ 16 ] = { 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 	                             0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+	uint8_t binary_data[ 16 ] = { 0x10, 0x00, 0x04, 0x00, 0x00, 0x00, 0x61, 0x00,
+	                              0x00, 0x00, 0x00, 0x00, 0x01, 0x02, 0x03, 0x04 };
 
 	libcerror_error_t *error                = NULL;
 	libwrc_language_entry_t *language_entry = (libwrc_language_entry_t *) 0x12345678UL;
@@ -746,6 +770,45 @@ int wrc_test_version_values_read_string_table(
 
 	libcerror_error_free(
 	 &error );
+
+	/* Data too small to hold a size
+	 */
+	read_count = libwrc_version_values_read_string_table(
+	              language_entry,
+	              error_data,
+	              3,
+	              2,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* A string table with a binary value and alignment padding
+	 */
+	read_count = libwrc_version_values_read_string_table(
+	              language_entry,
+	              binary_data,
+	              16,
+	              0,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 16 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	return( 1 );
 
@@ -854,6 +917,27 @@ int wrc_test_version_values_read_string(
 	              error_data,
 	              4,
 	              0,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Data too small to hold a size
+	 */
+	read_count = libwrc_version_values_read_string(
+	              language_entry,
+	              error_data,
+	              3,
+	              2,
 	              &error );
 
 	WRC_TEST_ASSERT_EQUAL_SSIZE(
@@ -989,6 +1073,27 @@ int wrc_test_version_values_read_variable_file_information(
 	libcerror_error_free(
 	 &error );
 
+	/* Data too small to hold a size
+	 */
+	read_count = libwrc_version_values_read_variable_file_information(
+	              language_entry,
+	              error_data,
+	              3,
+	              2,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	return( 1 );
 
 on_error:
@@ -1096,6 +1201,27 @@ int wrc_test_version_values_read_variable(
 	              error_data,
 	              4,
 	              0,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Data too small to hold a size
+	 */
+	read_count = libwrc_version_values_read_variable(
+	              language_entry,
+	              error_data,
+	              3,
+	              2,
 	              &error );
 
 	WRC_TEST_ASSERT_EQUAL_SSIZE(
